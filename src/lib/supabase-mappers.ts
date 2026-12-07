@@ -1,4 +1,5 @@
 import { SupabaseClient } from '@supabase/supabase-js';
+import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 import {
   AuditLogEntry,
   Client,
@@ -348,4 +349,381 @@ export async function loadSupabaseDashboardData(supabase: SupabaseClient) {
     auditLogs: (auditLogsRes.data || []).map(mapAuditLog),
     backups: (backupsRes.data || []).map(mapBackup),
   };
+}
+
+// =============================================================================
+// REVERSE MAPPERS (Model -> Supabase Row) & WRITE HELPERS
+// =============================================================================
+
+export const toClientRow = (c: Client) => ({
+  id: c.id,
+  name: c.name,
+  slug: c.slug,
+  logo: c.logo || 'OH',
+  status: c.status,
+  industry: c.industry || 'General',
+  scope_of_work: c.scopeOfWork || [],
+  account_manager: c.accountManager || 'Admin',
+  contact_person: c.contactPerson || null,
+  contact_email: c.contactEmail || null,
+  contract_value: toNum(c.contractValue),
+  amount_received: toNum(c.amountReceived),
+  outstanding_balance: toNum(c.outstandingBalance),
+  project_expenses: toNum(c.projectExpenses),
+  net_earnings: toNum(c.netEarnings),
+  payment_method: c.paymentMethod || null,
+  payment_status: c.paymentStatus || null,
+  next_milestone_date: c.nextMilestoneDate || null,
+  notes: c.notes || null,
+});
+
+export const toProjectRow = (p: Project) => ({
+  id: p.id,
+  title: p.title,
+  client_id: p.clientId,
+  client_name: p.clientName,
+  service_category: p.serviceCategory,
+  status: p.status,
+  progress: toNum(p.progress),
+  assigned_members: p.assignedMembers || [],
+  start_date: p.startDate || new Date().toISOString().split('T')[0],
+  deadline: p.deadline || new Date().toISOString().split('T')[0],
+  contract_value: toNum(p.contractValue),
+  amount_received: toNum(p.amountReceived),
+  outstanding_amount: toNum(p.outstandingAmount),
+  project_expenses: toNum(p.projectExpenses),
+  net_earnings: toNum(p.netEarnings),
+  description: p.description || null,
+  priority: p.priority || 'Medium',
+});
+
+export const toDeliverableRow = (d: Deliverable) => ({
+  id: d.id,
+  project_id: d.projectId,
+  project_title: d.projectTitle,
+  client_id: d.clientId,
+  client_name: d.clientName,
+  title: d.title,
+  service_type: d.serviceType,
+  format: d.format,
+  version: d.version || 'v1.0',
+  status: d.status,
+  assignee: d.assignee,
+  due_date: d.dueDate,
+  contract_value: toNum(d.contractValue),
+  notes: d.notes || null,
+  updated_at: d.updatedAt || new Date().toISOString(),
+});
+
+export const toTaskRow = (t: Task) => ({
+  id: t.id,
+  project_id: t.projectId || null,
+  project_title: t.projectTitle || null,
+  client_id: t.clientId || null,
+  client_name: t.clientName || null,
+  assignee: t.assignee,
+  title: t.title,
+  description: t.description || null,
+  status: t.status,
+  priority: t.priority || 'Medium',
+  due_date: t.dueDate,
+});
+
+export const toExpenseRow = (e: ExpenseItem) => ({
+  id: e.id,
+  client_id: e.clientId || null,
+  client_name: e.clientName,
+  project_id: e.projectId || null,
+  category: e.category,
+  amount: toNum(e.amount),
+  expense_date: e.expenseDate,
+  notes: e.notes || null,
+  receipt_attachment: e.receiptAttachment || null,
+  created_by_id: e.createdById || null,
+});
+
+export const toTransactionRow = (t: Transaction) => ({
+  id: t.id,
+  client_or_vendor: t.clientOrVendor,
+  description: t.description || '',
+  category: t.category || 'General',
+  type: t.type,
+  entity: t.entity || 'ODDHAUSE',
+  status: t.status === 'In progress' ? 'Pending' : t.status,
+  date: t.date,
+  amount: toNum(t.amount),
+  payment_method: t.paymentMethod || 'UPI',
+  is_confirmed_screenshot: Boolean(t.isConfirmedScreenshot),
+});
+
+export const toInvoiceRow = (i: Invoice) => ({
+  id: i.id,
+  client_id: i.clientId,
+  client_name: i.clientName,
+  issue_date: i.issueDate,
+  due_date: i.dueDate,
+  subtotal: toNum(i.subtotal),
+  tax: toNum(i.tax),
+  total_amount: toNum(i.totalAmount),
+  amount_paid: toNum(i.amountPaid),
+  status: i.status,
+  notes: i.notes || null,
+});
+
+export const toInvestmentRow = (inv: InvestmentRecord) => ({
+  id: inv.id,
+  investment_date: inv.investmentDate,
+  investment_type: inv.investmentType,
+  invested_in: inv.investedIn,
+  invested_amount: toNum(inv.investedAmount),
+  returns_in: inv.returnsIn,
+  returns_amount: toNum(inv.returnsAmount),
+  profit_amount: toNum(inv.profitAmount),
+  loss_amount: toNum(inv.lossAmount),
+  paid_by: inv.paidBy,
+  status: inv.status,
+});
+
+export const toMeetingRow = (m: Meeting) => ({
+  id: m.id,
+  title: m.title,
+  category: m.category,
+  status: m.status,
+  meeting_date: m.meetingDate,
+  scheduled_start_time: m.scheduledStartTime,
+  scheduled_end_time: m.scheduledEndTime,
+  scheduled_duration: toNum(m.scheduledDuration, 30),
+  actual_start_time: m.actualStartTime || null,
+  actual_end_time: m.actualEndTime || null,
+  actual_duration: m.actualDuration !== undefined ? toNum(m.actualDuration) : null,
+  platform: m.platform || 'Google Meet',
+  meeting_link: m.meetingLink || null,
+  location: m.location || null,
+  agenda: m.agenda || null,
+  description: m.description || null,
+  organizer: m.organizer,
+  assigned_chair: m.assignedChair || null,
+  participants: m.participants || [],
+  client_id: m.clientId || null,
+  client_name: m.clientName || null,
+  contact_person: m.contactPerson || null,
+  project_id: m.projectId || null,
+  project_title: m.projectTitle || null,
+  next_meeting_date: m.nextMeetingDate || null,
+  prospect_name: m.prospectName || null,
+  company_name: m.companyName || null,
+  contact_email: m.contactEmail || null,
+  contact_number: m.contactNumber || null,
+  outreach_type: m.outreachType || null,
+  outreach_status: m.outreachStatus || null,
+  follow_up_date: m.followUpDate || null,
+  follow_up_actions: m.followUpActions || null,
+  team_meeting_type: m.teamMeetingType || null,
+  participant_scope: m.participantScope || null,
+  action_items: m.actionItems || [],
+  notes: m.notes || null,
+  outcomes: m.outcomes || null,
+  is_deleted: false,
+});
+
+export const toMeetingNotificationRow = (n: MeetingNotification) => ({
+  id: n.id,
+  meeting_id: n.meetingId,
+  meeting_title: n.meetingTitle,
+  recipient_email: n.recipientEmail,
+  recipient_name: n.recipientName,
+  notification_type: n.type,
+  message: n.message,
+  channel: n.channel || 'In-App Dispatch',
+  sent_at: n.sentAt,
+  is_read: Boolean(n.read),
+});
+
+export const toColdCallRow = (c: ColdCallProspect) => ({
+  id: c.id,
+  date: c.date,
+  company_name: c.companyName,
+  contact_person: c.contactPerson,
+  designation: c.designation || null,
+  phone_number: c.phoneNumber || null,
+  whatsapp_number: c.whatsappNumber || null,
+  industry: c.industry || null,
+  location: c.location || null,
+  requirement_need: c.requirementNeed || null,
+  call_status: c.callStatus,
+  response: c.response,
+  follow_up_date: c.followUpDate || null,
+  follow_up_status: c.followUpStatus,
+  priority: c.priority,
+  remarks: c.remarks || null,
+  assigned_chair: c.assignedChair || null,
+  assigned_to_email: c.assignedToEmail || null,
+  is_converted_to_client: Boolean(c.isConvertedToClient),
+  converted_client_id: c.convertedClientId || null,
+  converted_at: c.convertedAt || null,
+  call_logs: c.callLogs || [],
+  is_deleted: false,
+});
+
+export const toRecycleBinRow = (b: RecycleBinItem) => ({
+  id: b.id,
+  record_id: b.recordId,
+  record_type: b.recordType,
+  record_name: b.recordName,
+  original_location: b.originalLocation,
+  deleted_at: b.deletedAt,
+  deleted_by: b.deletedBy,
+  deleted_by_id: b.deletedById || null,
+  expires_at: b.expiresAt,
+  original_data: b.originalData,
+  parent_record_id: b.parentRecordId || null,
+  parent_record_type: b.parentRecordType || null,
+  associated_item_ids: b.associatedItemIds || [],
+  is_restored: false,
+});
+
+export const toBackupRow = (b: SystemBackup) => ({
+  id: b.id,
+  filename: b.filename,
+  size_bytes: b.size,
+  tables_count: toNum(b.tablesCount),
+  records_count: toNum(b.recordCount),
+  status: b.status,
+});
+
+const VALID_AUDIT_ACTIONS = new Set([
+  'CREATE',
+  'UPDATE',
+  'DELETE',
+  'RESTORE',
+  'PERMANENT_DELETE',
+  'STATUS_CHANGE',
+  'ROLE_CHANGE',
+  'CONVERT',
+  'DISPATCH',
+]);
+
+export const toAuditLogRow = (a: AuditLogEntry) => {
+  if (!VALID_AUDIT_ACTIONS.has(a.actionType)) return null;
+  return {
+    timestamp: a.timestamp,
+    user_id: a.userId || 'system',
+    user_name: a.userName || 'System',
+    user_email: a.userEmail || 'system@oddhause.com',
+    user_role: a.userRole || 'ADMIN',
+    action_type: a.actionType,
+    module: a.module,
+    record_type: a.recordType,
+    record_id: a.recordId,
+    record_name: a.recordName,
+    description: a.description,
+    field_changes: a.fieldChanges || [],
+    metadata: a.metadata || {},
+    ip_address: a.ipAddress || null,
+  };
+};
+
+export async function dbUpsert(table: string, row: Record<string, any> | Record<string, any>[]) {
+  if (!isSupabaseConfigured()) return;
+  try {
+    const supabase = getSupabaseClient();
+    const { error } = await supabase.from(table).upsert(row);
+    if (error) console.error(`[Supabase upsert ${table}]`, error.message);
+  } catch (err) {
+    console.error(`[Supabase upsert ${table}]`, err);
+  }
+}
+
+export async function dbInsert(table: string, row: Record<string, any> | Record<string, any>[]) {
+  if (!isSupabaseConfigured()) return;
+  try {
+    const supabase = getSupabaseClient();
+    const { error } = await supabase.from(table).insert(row);
+    if (error) console.error(`[Supabase insert ${table}]`, error.message);
+  } catch (err) {
+    console.error(`[Supabase insert ${table}]`, err);
+  }
+}
+
+export async function dbUpdate(table: string, id: string, patch: Record<string, any>) {
+  if (!isSupabaseConfigured()) return;
+  try {
+    const supabase = getSupabaseClient();
+    const { error } = await supabase.from(table).update(patch).eq('id', id);
+    if (error) console.error(`[Supabase update ${table}]`, error.message);
+  } catch (err) {
+    console.error(`[Supabase update ${table}]`, err);
+  }
+}
+
+export async function dbDelete(table: string, id: string) {
+  if (!isSupabaseConfigured()) return;
+  try {
+    const supabase = getSupabaseClient();
+    const { error } = await supabase.from(table).delete().eq('id', id);
+    if (error) console.error(`[Supabase delete ${table}]`, error.message);
+  } catch (err) {
+    console.error(`[Supabase delete ${table}]`, err);
+  }
+}
+
+export async function dbDeleteMany(table: string, ids: string[]) {
+  if (!isSupabaseConfigured() || ids.length === 0) return;
+  try {
+    const supabase = getSupabaseClient();
+    const { error } = await supabase.from(table).delete().in('id', ids);
+    if (error) console.error(`[Supabase deleteMany ${table}]`, error.message);
+  } catch (err) {
+    console.error(`[Supabase deleteMany ${table}]`, err);
+  }
+}
+
+const TABLE_SYNC_CONFIG = [
+  { key: 'clients', table: 'clients', mapper: toClientRow },
+  { key: 'projects', table: 'projects', mapper: toProjectRow },
+  { key: 'deliverables', table: 'deliverables', mapper: toDeliverableRow },
+  { key: 'tasks', table: 'tasks', mapper: toTaskRow },
+  { key: 'expenses', table: 'expenses', mapper: toExpenseRow },
+  { key: 'transactions', table: 'transactions', mapper: toTransactionRow },
+  { key: 'invoices', table: 'invoices', mapper: toInvoiceRow },
+  { key: 'investments', table: 'investments', mapper: toInvestmentRow },
+  { key: 'meetings', table: 'meetings', mapper: toMeetingRow },
+  { key: 'meetingNotifications', table: 'meeting_notifications', mapper: toMeetingNotificationRow },
+  { key: 'coldCalls', table: 'cold_calls', mapper: toColdCallRow },
+  { key: 'recycleBin', table: 'recycle_bin', mapper: toRecycleBinRow },
+  { key: 'backups', table: 'backups', mapper: toBackupRow },
+] as const;
+
+export async function syncStateToSupabase(
+  newState: Record<string, any>,
+  prevIdsMap: Record<string, Set<string>>
+) {
+  if (!isSupabaseConfigured()) return;
+
+  // 1. Delete removed records in reverse (child-before-parent) order to respect FKs
+  for (let i = TABLE_SYNC_CONFIG.length - 1; i >= 0; i--) {
+    const { key, table } = TABLE_SYNC_CONFIG[i];
+    const items = newState[key];
+    if (!Array.isArray(items)) continue;
+
+    const currentIds = new Set<string>(items.map((item: any) => item.id).filter(Boolean));
+    const prevIds = prevIdsMap[table] || new Set<string>();
+    const removedIds = Array.from(prevIds).filter((id) => !currentIds.has(id));
+
+    if (removedIds.length > 0) {
+      await dbDeleteMany(table, removedIds);
+    }
+  }
+
+  // 2. Upsert current records in forward (parent-before-child) order
+  for (const { key, table, mapper } of TABLE_SYNC_CONFIG) {
+    const items = newState[key];
+    if (!Array.isArray(items)) continue;
+
+    const currentIds = new Set<string>(items.map((item: any) => item.id).filter(Boolean));
+    if (items.length > 0) {
+      await dbUpsert(table, items.map((item: any) => mapper(item)));
+    }
+    prevIdsMap[table] = currentIds;
+  }
 }

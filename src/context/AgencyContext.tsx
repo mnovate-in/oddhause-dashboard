@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { 
   Client, 
   Project, 
@@ -33,7 +33,7 @@ import {
   DeleteConfirmationConfig
 } from '../types';
 import { isSupabaseConfigured, getSupabaseClient } from '@/lib/supabase';
-import { loadSupabaseDashboardData, mapProfile } from '@/lib/supabase-mappers';
+import { loadSupabaseDashboardData, mapProfile, syncStateToSupabase, dbInsert, toAuditLogRow } from '@/lib/supabase-mappers';
 
 const DEFAULT_COLD_CALL_CONFIG: ColdCallDropdownConfig = {
   callStatuses: [
@@ -595,8 +595,10 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
   }, []);
 
-  // Persist state hook (Supabase is source of truth)
-  const persistState = useCallback((_newState?: Partial<{
+  const prevSyncedIdsRef = useRef<Record<string, Set<string>>>({});
+
+  // Persist state changes directly to Supabase
+  const persistState = useCallback((newState?: Partial<{
     users: UserProfile[];
     currentUserId: string;
     employees: UserProfile[];
@@ -618,7 +620,9 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     operationalUpdates: OperationalUpdate[];
     backups: SystemBackup[];
   }>) => {
-    // Data is persisted in Supabase; no local mock storage fallback.
+    if (newState) {
+      void syncStateToSupabase(newState, prevSyncedIdsRef.current);
+    }
   }, []);
 
   // Unified Audit Logging Engine
@@ -652,16 +656,36 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     setAuditLogs(prev => {
       const updated = [newEntry, ...prev];
-      persistState({ auditLogs: updated });
       return updated;
     });
-  }, [currentUser, persistState]);
+
+    const auditRow = toAuditLogRow(newEntry);
+    if (auditRow) {
+      void dbInsert('audit_logs', auditRow);
+    }
+  }, [currentUser]);
 
   const refreshFromSupabase = useCallback(async () => {
     if (!isSupabaseConfigured()) return;
     try {
       const supabase = getSupabaseClient();
       const loaded = await loadSupabaseDashboardData(supabase);
+
+      prevSyncedIdsRef.current = {
+        clients: new Set(loaded.clients.map((i) => i.id)),
+        projects: new Set(loaded.projects.map((i) => i.id)),
+        deliverables: new Set(loaded.deliverables.map((i) => i.id)),
+        tasks: new Set(loaded.tasks.map((i) => i.id)),
+        expenses: new Set(loaded.expenses.map((i) => i.id)),
+        transactions: new Set(loaded.transactions.map((i) => i.id)),
+        invoices: new Set(loaded.invoices.map((i) => i.id)),
+        investments: new Set(loaded.investments.map((i) => i.id)),
+        meetings: new Set(loaded.meetings.map((i) => i.id)),
+        meeting_notifications: new Set(loaded.meetingNotifications.map((i) => i.id)),
+        cold_calls: new Set(loaded.coldCalls.map((i) => i.id)),
+        recycle_bin: new Set(loaded.recycleBin.map((i) => i.id)),
+        backups: new Set(loaded.backups.map((i) => i.id)),
+      };
 
       const reconciled = reconcileAllEntities(
         loaded.clients,
