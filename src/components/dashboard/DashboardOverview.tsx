@@ -69,7 +69,7 @@ export const DashboardOverview: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-[#E5E5E5] rounded p-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-[#171717] tracking-tight flex items-center gap-2">
-            <span>Welcome back, {currentUser.name}</span>
+            <span>{isAdmin ? 'Welcome, Super Admin' : `Welcome back, ${currentUser.name}`}</span>
             <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${
               isAdmin 
                 ? 'bg-[#171717] text-white' 
