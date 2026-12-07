@@ -108,14 +108,14 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenMobileMenu }) => {
         {/* Search Field & Shortcut */}
         <button
           onClick={() => setIsCommandPaletteOpen(true)}
-          className="flex items-center gap-2 px-2 sm:px-3 py-1.5 bg-[#F4F4F5] hover:bg-[#EBEBEF] text-[#737373] hover:text-[#171717] rounded text-xs border border-[#E5E5E5] transition-colors w-9 sm:w-52 md:w-64 justify-center sm:justify-between"
+          className="flex items-center gap-2 px-2 sm:px-3 py-1.5 bg-[#F4F4F5] hover:bg-[#EBEBEF] text-[#737373] hover:text-[#171717] rounded text-xs border border-[#E5E5E5] transition-colors w-9 sm:w-60 md:w-72 justify-center sm:justify-between whitespace-nowrap"
           title="Search clients, projects, tasks..."
         >
-          <div className="flex items-center gap-1.5">
-            <Search size={13} className="text-[#A3A3A3]" />
-            <span className="hidden sm:inline text-[11px] text-[#A3A3A3]">Search clients, projects, tasks...</span>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Search size={13} className="text-[#A3A3A3] flex-shrink-0" />
+            <span className="hidden sm:inline text-[11px] text-[#A3A3A3] truncate">Search clients, projects, tasks...</span>
           </div>
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9px] font-mono bg-white text-[#737373] border border-[#E5E5E5] rounded">
+          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9px] font-mono bg-white text-[#737373] border border-[#E5E5E5] rounded whitespace-nowrap flex-shrink-0">
             Ctrl K
           </kbd>
         </button>
