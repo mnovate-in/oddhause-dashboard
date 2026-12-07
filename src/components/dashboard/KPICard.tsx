@@ -23,47 +23,47 @@ export const KPICard: React.FC<KPICardProps> = ({
   icon
 }) => {
   return (
-    <div className="bg-white border border-[#E5E5E5] rounded p-4 flex flex-col justify-between">
+    <div className="bg-white border border-[#E5E5E5] rounded p-2.5 sm:p-4 flex flex-col justify-between min-w-0">
       {/* Label & Icon */}
-      <div className="flex items-center justify-between text-[#737373] text-[11px] font-semibold uppercase tracking-wider mb-2">
-        <span>{label}</span>
-        {icon && <span className="text-[#A3A3A3]">{icon}</span>}
+      <div className="flex items-start sm:items-center justify-between gap-1 text-[#737373] text-[9px] sm:text-[11px] font-semibold uppercase tracking-wider mb-1.5 sm:mb-2">
+        <span className="leading-tight line-clamp-2 sm:line-clamp-none">{label}</span>
+        {icon && <span className="text-[#A3A3A3] flex-shrink-0">{icon}</span>}
       </div>
 
       {/* Main Metric Value */}
-      <div className="text-2xl font-bold text-[#171717] tracking-tight tabular-nums">
+      <div className="text-base sm:text-2xl font-bold text-[#171717] tracking-tight tabular-nums truncate">
         {value}
       </div>
 
       {/* Sub metrics & Trend Context */}
-      <div className="mt-2.5 pt-2 border-t border-[#F4F4F5] flex items-center justify-between text-[11px]">
+      <div className="mt-1.5 sm:mt-2.5 pt-1.5 sm:pt-2 border-t border-[#F4F4F5] flex items-center justify-between gap-1.5 text-[9px] sm:text-[11px] overflow-hidden">
         {change && (
-          <div className="flex items-center gap-1 font-medium">
+          <div className="flex items-center gap-0.5 sm:gap-1 font-medium whitespace-nowrap flex-shrink-0">
             {trend === 'up' && (
-              <span className="text-[#15803D] flex items-center">
-                <ArrowUpRight size={13} className="mr-0.5" />
+              <span className="text-[#15803D] flex items-center whitespace-nowrap">
+                <ArrowUpRight size={11} className="mr-0.5 sm:w-[13px] sm:h-[13px]" />
                 {change}
               </span>
             )}
             {trend === 'down' && (
-              <span className="text-[#DC2626] flex items-center">
-                <ArrowDownRight size={13} className="mr-0.5" />
+              <span className="text-[#DC2626] flex items-center whitespace-nowrap">
+                <ArrowDownRight size={11} className="mr-0.5 sm:w-[13px] sm:h-[13px]" />
                 {change}
               </span>
             )}
             {trend === 'neutral' && (
-              <span className="text-[#737373] flex items-center">
-                <Minus size={13} className="mr-0.5" />
+              <span className="text-[#737373] flex items-center whitespace-nowrap">
+                <Minus size={11} className="mr-0.5 sm:w-[13px] sm:h-[13px]" />
                 {change}
               </span>
             )}
           </div>
         )}
         {meta && (
-          <span className="text-[#737373] truncate text-[11px]">{meta}</span>
+          <span className="hidden sm:inline text-[#737373] truncate text-[11px] min-w-0">{meta}</span>
         )}
         {subValue && !meta && (
-          <span className="text-[#737373] text-[11px]">{subValue}</span>
+          <span className="hidden sm:inline text-[#737373] truncate text-[11px] min-w-0">{subValue}</span>
         )}
       </div>
     </div>

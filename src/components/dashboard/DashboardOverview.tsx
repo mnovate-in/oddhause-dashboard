@@ -64,13 +64,13 @@ export const DashboardOverview: React.FC = () => {
     : '0.0';
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       {/* Dashboard Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-[#E5E5E5] rounded p-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#171717] tracking-tight flex items-center gap-2">
-            <span>{isAdmin ? 'Welcome, Super Admin' : `Welcome back, ${currentUser.name}`}</span>
-            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 bg-white border border-[#E5E5E5] rounded p-3 sm:p-4">
+        <div className="min-w-0">
+          <h1 className="text-base sm:text-2xl font-bold text-[#171717] tracking-tight flex items-center flex-wrap gap-1.5 sm:gap-2">
+            <span className="truncate">{isAdmin ? 'Welcome, Super Admin' : `Welcome back, ${currentUser.name}`}</span>
+            <span className={`text-[9px] sm:text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 rounded whitespace-nowrap flex-shrink-0 ${
               isAdmin 
                 ? 'bg-[#171717] text-white' 
                 : isChair 
@@ -80,7 +80,7 @@ export const DashboardOverview: React.FC = () => {
               {isAdmin ? 'Admin' : isChair ? 'Chair Member' : 'Operational Staff'}
             </span>
           </h1>
-          <p className="text-xs text-[#737373] mt-0.5">
+          <p className="text-[11px] sm:text-xs text-[#737373] mt-0.5">
             {canAccessFinancials 
               ? 'Verified operational and dynamic financial overview of ODDHAUSE.' 
               : 'Operational workspace, assigned deliverables, tasks, and project execution.'}
@@ -91,7 +91,7 @@ export const DashboardOverview: React.FC = () => {
       {/* KPI Cards: Financial for Admin & Chair, Operational for Employees */}
       {canAccessFinancials ? (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5">
             <KPICard
               label="Total Amount Generated (Company Revenue)"
               value={formatCurrency(totalCompanyRevenueGenerated)}
@@ -131,67 +131,67 @@ export const DashboardOverview: React.FC = () => {
           </div>
 
           {/* Reconciled Financial Performance Bar */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            <div className="bg-white border border-[#E5E5E5] rounded p-3.5 flex items-center justify-between">
-              <div>
-                <span className="text-[10px] font-semibold text-[#737373] uppercase tracking-wider">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3.5">
+            <div className="bg-white border border-[#E5E5E5] rounded p-2.5 sm:p-3.5 flex items-center justify-between gap-1.5 min-w-0">
+              <div className="min-w-0">
+                <span className="text-[9px] sm:text-[10px] font-semibold text-[#737373] uppercase tracking-wider block truncate">
                   Client Payments Received
                 </span>
-                <div className="text-xl font-bold text-[#15803D] tabular-nums mt-0.5">
+                <div className="text-sm sm:text-xl font-bold text-[#15803D] tabular-nums mt-0.5 truncate">
                   {formatCurrency(totalPaymentsReceived)}
                 </div>
-                <div className="text-[11px] text-[#737373] mt-0.5">
+                <div className="text-[10px] sm:text-[11px] text-[#737373] mt-0.5 truncate">
                   {incomeTxnCount} verified income transaction{incomeTxnCount === 1 ? '' : 's'}
                 </div>
               </div>
-              <div className="w-9 h-9 rounded bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
-                <DollarSign size={16} />
+              <div className="w-7 h-7 sm:w-9 sm:h-9 rounded bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 flex-shrink-0">
+                <DollarSign size={14} className="sm:w-4 sm:h-4" />
               </div>
             </div>
 
-            <div className="bg-white border border-[#E5E5E5] rounded p-3.5 flex items-center justify-between">
-              <div>
-                <span className="text-[10px] font-semibold text-[#737373] uppercase tracking-wider">
+            <div className="bg-white border border-[#E5E5E5] rounded p-2.5 sm:p-3.5 flex items-center justify-between gap-1.5 min-w-0">
+              <div className="min-w-0">
+                <span className="text-[9px] sm:text-[10px] font-semibold text-[#737373] uppercase tracking-wider block truncate">
                   Total Agency Expenses
                 </span>
-                <div className="text-xl font-bold text-[#DC2626] tabular-nums mt-0.5">
+                <div className="text-sm sm:text-xl font-bold text-[#DC2626] tabular-nums mt-0.5 truncate">
                   -{formatCurrency(totalActualExpenses)}
                 </div>
-                <div className="text-[11px] text-[#737373] mt-0.5">
+                <div className="text-[10px] sm:text-[11px] text-[#737373] mt-0.5 truncate">
                   {expenses.length} recorded expense{expenses.length === 1 ? '' : 's'}
                 </div>
               </div>
-              <div className="w-9 h-9 rounded bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700">
-                <TrendingDown size={16} />
+              <div className="w-7 h-7 sm:w-9 sm:h-9 rounded bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700 flex-shrink-0">
+                <TrendingDown size={14} className="sm:w-4 sm:h-4" />
               </div>
             </div>
 
-            <div className="bg-white border border-[#E5E5E5] rounded p-3.5 flex items-center justify-between">
-              <div>
+            <div className="col-span-2 md:col-span-1 bg-white border border-[#E5E5E5] rounded p-2.5 sm:p-3.5 flex items-center justify-between gap-1.5 min-w-0">
+              <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-semibold text-[#737373] uppercase tracking-wider">
+                  <span className="text-[9px] sm:text-[10px] font-semibold text-[#737373] uppercase tracking-wider truncate">
                     Investment Profit (Added to Revenue)
                   </span>
-                  <span className="text-[9px] bg-purple-50 text-purple-700 border border-purple-200 px-1.5 py-0.2 rounded font-medium">
+                  <span className="text-[9px] bg-purple-50 text-purple-700 border border-purple-200 px-1.5 py-0.2 rounded font-medium whitespace-nowrap flex-shrink-0">
                     {investments.length} record{investments.length === 1 ? '' : 's'}
                   </span>
                 </div>
-                <div className="text-xl font-bold text-[#171717] tabular-nums mt-0.5">
-                  {totalInvestmentProfit >= 0 ? '+' : ''}{formatCurrency(totalInvestmentProfit)} <span className="text-xs font-medium text-[#15803D]">({Number(investmentRoiPct) >= 0 ? '+' : ''}{investmentRoiPct}%)</span>
+                <div className="text-sm sm:text-xl font-bold text-[#171717] tabular-nums mt-0.5 truncate">
+                  {totalInvestmentProfit >= 0 ? '+' : ''}{formatCurrency(totalInvestmentProfit)} <span className="text-[10px] sm:text-xs font-medium text-[#15803D]">({Number(investmentRoiPct) >= 0 ? '+' : ''}{investmentRoiPct}%)</span>
                 </div>
-                <div className="text-[11px] text-[#737373] mt-0.5">
+                <div className="text-[10px] sm:text-[11px] text-[#737373] mt-0.5 truncate">
                   Invested: {formatCurrency(totalInvestedAmount)} • Returned: {formatCurrency(totalInvestmentReturns)}
                 </div>
               </div>
-              <div className="w-9 h-9 rounded bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-700">
-                <Building size={16} />
+              <div className="w-7 h-7 sm:w-9 sm:h-9 rounded bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-700 flex-shrink-0">
+                <Building size={14} className="sm:w-4 sm:h-4" />
               </div>
             </div>
           </div>
         </>
       ) : (
         /* Employee Operational KPI Cards */
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5">
           <KPICard
             label="Active Client Workspaces"
             value={activeClientsCount.toString()}

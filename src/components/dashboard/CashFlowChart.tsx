@@ -110,20 +110,20 @@ export const CashFlowChart: React.FC = () => {
   };
 
   return (
-    <div className="bg-white border border-[#E5E5E5] rounded p-4 flex flex-col h-full">
+    <div className="bg-white border border-[#E5E5E5] rounded p-3 sm:p-4 flex flex-col h-full">
       {/* Chart Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h3 className="text-xs font-semibold text-[#171717] uppercase tracking-wider">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 sm:mb-4">
+        <div className="min-w-0">
+          <h3 className="text-[11px] sm:text-xs font-semibold text-[#171717] uppercase tracking-wider truncate">
             Revenue & Expense Trends (Actual Collections)
           </h3>
-          <p className="text-[11px] text-[#737373] mt-0.5">
+          <p className="text-[10px] sm:text-[11px] text-[#737373] mt-0.5 truncate">
             Monotone cash pacing across verified client retainers (UPI) and project expenses
           </p>
         </div>
         
         {/* Period Selector Tabs */}
-        <div className="flex items-center bg-[#F4F4F5] p-0.5 rounded border border-[#E5E5E5]">
+        <div className="flex items-center self-start sm:self-auto bg-[#F4F4F5] p-0.5 rounded border border-[#E5E5E5] flex-shrink-0">
           {(['Actuals', 'Cumulative'] as const).map((p) => (
             <button
               key={p}
@@ -141,9 +141,9 @@ export const CashFlowChart: React.FC = () => {
       </div>
 
       {/* Chart Visualization */}
-      <div className="flex-1 w-full min-h-[260px]">
+      <div className="flex-1 w-full min-h-[180px] sm:min-h-[260px]">
         {chartData.length === 0 ? (
-          <div className="h-full min-h-[260px] flex items-center justify-center text-xs text-[#737373]">
+          <div className="h-full min-h-[180px] sm:min-h-[260px] flex items-center justify-center text-[11px] sm:text-xs text-[#737373]">
             No verified transactions or expenses recorded yet.
           </div>
         ) : (
@@ -197,22 +197,22 @@ export const CashFlowChart: React.FC = () => {
       </div>
 
       {/* Summary Stats Footer */}
-      <div className="mt-3 pt-3 border-t border-[#F4F4F5] grid grid-cols-3 gap-2 text-center text-xs">
-        <div>
-          <div className="text-[10px] text-[#737373] uppercase tracking-wide">Total Collections</div>
-          <div className="font-semibold text-[#171717] tabular-nums mt-0.5">
+      <div className="mt-2.5 sm:mt-3 pt-2.5 sm:pt-3 border-t border-[#F4F4F5] grid grid-cols-3 gap-1.5 sm:gap-2 text-center text-[10px] sm:text-xs">
+        <div className="min-w-0">
+          <div className="text-[9px] sm:text-[10px] text-[#737373] uppercase tracking-wide truncate">Total Collections</div>
+          <div className="font-semibold text-[#171717] tabular-nums mt-0.5 truncate">
             {formatCurrency(totalPaymentsReceived)}
           </div>
         </div>
-        <div>
-          <div className="text-[10px] text-[#737373] uppercase tracking-wide">Total Expenses</div>
-          <div className="font-semibold text-[#DC2626] tabular-nums mt-0.5">
+        <div className="min-w-0">
+          <div className="text-[9px] sm:text-[10px] text-[#737373] uppercase tracking-wide truncate">Total Expenses</div>
+          <div className="font-semibold text-[#DC2626] tabular-nums mt-0.5 truncate">
             {formatCurrency(totalActualExpenses)}
           </div>
         </div>
-        <div>
-          <div className="text-[10px] text-[#737373] uppercase tracking-wide">Net Agency Margin</div>
-          <div className="font-semibold text-[#15803D] tabular-nums mt-0.5">
+        <div className="min-w-0">
+          <div className="text-[9px] sm:text-[10px] text-[#737373] uppercase tracking-wide truncate">Net Agency Margin</div>
+          <div className="font-semibold text-[#15803D] tabular-nums mt-0.5 truncate">
             {formatCurrency(totalNetEarnings)}
           </div>
         </div>
