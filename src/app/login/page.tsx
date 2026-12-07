@@ -122,28 +122,27 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-[#F4F4F5] flex flex-col justify-center items-center p-4 sm:p-6 select-none">
-      {/* Container */}
-      <div className="w-full max-w-[420px] bg-white border border-[#E5E5E5] rounded-lg shadow-sm p-6 sm:p-8 space-y-6">
+      <div className="w-full max-w-[380px] space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-3">
           <div className="flex justify-center items-center">
             <Image 
               src={oddhauseLogo} 
-              alt="ODDHAUSE OS" 
+              alt="ODDHAUSE" 
               width={180} 
               height={48} 
               className="h-10 w-auto object-contain"
               priority
             />
           </div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-[#FAFAFA] text-[#525252] border border-[#E5E5E5]">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-white text-[#525252] border border-[#E5E5E5]">
             <ShieldCheck size={12} className="text-[#171717]" />
-            ENTERPRISE CRM PORTAL
+            CRM PORTAL
           </div>
           <div>
             <h1 className="text-base font-bold text-[#171717] tracking-tight">Sign in to your account</h1>
             <p className="text-xs text-[#737373] mt-0.5">
-              Enter your corporate credentials to access ODDHAUSE OS.
+              Enter your credentials to continue.
             </p>
           </div>
         </div>
@@ -178,7 +177,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@oddhause.com"
-                className="w-full pl-9 pr-3 py-2 bg-[#FAFAFA] border border-[#E5E5E5] rounded text-xs text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717] focus:bg-white transition-colors"
+                className="w-full pl-9 pr-3 py-2 bg-white border border-[#E5E5E5] rounded text-xs text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717] transition-colors"
               />
             </div>
           </div>
@@ -208,7 +207,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full pl-9 pr-9 py-2 bg-[#FAFAFA] border border-[#E5E5E5] rounded text-xs text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717] focus:bg-white transition-colors font-mono"
+                className="w-full pl-9 pr-9 py-2 bg-white border border-[#E5E5E5] rounded text-xs text-[#171717] placeholder-[#A3A3A3] focus:outline-none focus:border-[#171717] transition-colors font-mono"
               />
               <button
                 type="button"
@@ -253,12 +252,6 @@ export default function LoginPage() {
             )}
           </button>
         </form>
-
-        {/* Institutional RBAC Notice */}
-        <div className="pt-3 border-t border-[#F4F4F5] text-[11px] text-[#A3A3A3] text-center space-y-1">
-          <p>Super Admin • Chair Members • Operational Staff</p>
-          <p className="text-[10px]">ODDHAUSE OS Security Protocol v2.5</p>
-        </div>
       </div>
 
       {/* Forgot Password Modal */}

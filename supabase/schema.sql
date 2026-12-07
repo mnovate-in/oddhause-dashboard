@@ -195,6 +195,13 @@ CREATE TABLE IF NOT EXISTS public.transactions (
     date DATE NOT NULL DEFAULT CURRENT_DATE,
     amount NUMERIC(12, 2) NOT NULL,
     payment_method TEXT NOT NULL,
+    paid_by TEXT,
+    service_provided TEXT,
+    project_value NUMERIC(12, 2),
+    payment_received NUMERIC(12, 2),
+    payment_status TEXT,
+    due_amount NUMERIC(12, 2),
+    notes TEXT,
     is_confirmed_screenshot BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );

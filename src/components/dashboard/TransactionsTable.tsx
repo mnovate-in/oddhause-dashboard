@@ -47,12 +47,21 @@ export const TransactionsTable: React.FC = () => {
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
     if (editingTxn) {
-      const received = Number(editingTxn.paymentReceived || editingTxn.amount) || 0;
-      const projVal = Number(editingTxn.projectValue) || received;
-      const due = Number(editingTxn.dueAmount) !== undefined ? Number(editingTxn.dueAmount) : Math.max(0, projVal - received);
-      const afterExpenses = Number(editingTxn.totalAmountAfterExpenses) !== undefined ? Number(editingTxn.totalAmountAfterExpenses) : received;
+      const received = editingTxn.paymentReceived !== undefined
+        ? Number(editingTxn.paymentReceived) || 0
+        : Number(editingTxn.amount) || 0;
+      const projVal = editingTxn.projectValue !== undefined
+        ? Number(editingTxn.projectValue) || 0
+        : received;
+      const due = editingTxn.dueAmount !== undefined
+        ? Number(editingTxn.dueAmount) || 0
+        : Math.max(0, projVal - received);
+      const afterExpenses = editingTxn.totalAmountAfterExpenses !== undefined
+        ? Number(editingTxn.totalAmountAfterExpenses) || 0
+        : received;
 
       updateTransaction(editingTxn.id, {
+        date: editingTxn.date,
         clientOrVendor: editingTxn.clientOrVendor,
         paidBy: editingTxn.paidBy,
         serviceProvided: editingTxn.serviceProvided,

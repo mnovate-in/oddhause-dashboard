@@ -3,7 +3,7 @@ import './globals.css';
 import { AgencyProvider } from '@/context/AgencyContext';
 
 export const metadata: Metadata = {
-  title: 'ODDHAUSE OS — Autonomous Creative Agency Operating System',
+  title: 'ODDHAUSE — CRM Portal',
   description: 'Enterprise operations dashboard for ODDHAUSE creative agency powered by MNovate',
 };
 

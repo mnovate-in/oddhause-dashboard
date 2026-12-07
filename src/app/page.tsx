@@ -41,8 +41,8 @@ export default function HomePage() {
   // 1. Session verification loading screen
   if (isLoadingAuth) {
     return (
-      <div className="min-h-screen bg-[#F4F4F5] flex flex-col items-center justify-center p-4">
-        <div className="bg-white border border-[#E5E5E5] rounded-lg p-8 shadow-sm text-center max-w-sm w-full space-y-4">
+      <div className="min-h-[100dvh] bg-[#F4F4F5] flex flex-col items-center justify-center p-4">
+        <div className="text-center space-y-4">
           <Image 
             src={oddhauseLogo} 
             alt="ODDHAUSE" 
@@ -52,8 +52,8 @@ export default function HomePage() {
             priority
           />
           <div className="flex items-center justify-center gap-2 text-xs text-[#737373]">
-            <Loader2 size={14} className="animate-spin text-[#171717]" />
-            <span>Verifying enterprise security session...</span>
+            <Loader2 size={15} className="animate-spin text-[#171717]" />
+            <span>Loading workspace...</span>
           </div>
         </div>
       </div>
