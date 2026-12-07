@@ -690,6 +690,7 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         meetings: new Set(loaded.meetings.map((i) => i.id)),
         meeting_notifications: new Set(loaded.meetingNotifications.map((i) => i.id)),
         cold_calls: new Set(loaded.coldCalls.map((i) => i.id)),
+        documents: new Set(loaded.documents.map((i) => i.id)),
         recycle_bin: new Set(loaded.recycleBin.map((i) => i.id)),
         backups: new Set(loaded.backups.map((i) => i.id)),
       };
@@ -719,6 +720,7 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setMeetingNotifications(loaded.meetingNotifications);
       setRecycleBin(purgeExpiredRecycleBin(loaded.recycleBin));
       setColdCalls(loaded.coldCalls);
+      setDocuments(loaded.documents);
       setAuditLogs(loaded.auditLogs);
       setBackups(loaded.backups);
     } catch (err) {

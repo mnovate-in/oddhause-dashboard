@@ -400,7 +400,7 @@ CREATE TABLE IF NOT EXISTS public.recycle_bin (
     id TEXT PRIMARY KEY,
     record_id TEXT NOT NULL,
     record_type TEXT NOT NULL CHECK (record_type IN (
-        'Client', 'Project', 'Deliverable', 'Task', 'Invoice', 'Transaction', 'Expense', 'Investment', 'Meeting'
+        'Client', 'Project', 'Deliverable', 'Task', 'Invoice', 'Transaction', 'Expense', 'Investment', 'Meeting', 'ColdCall', 'Document'
     )),
     record_name TEXT NOT NULL,
     original_location TEXT NOT NULL,
@@ -516,7 +516,7 @@ CREATE TABLE public.audit_logs (
         'CREATE', 'UPDATE', 'DELETE', 'RESTORE', 'PERMANENT_DELETE', 'STATUS_CHANGE', 'ROLE_CHANGE', 'CONVERT', 'DISPATCH'
     )),
     module TEXT NOT NULL CHECK (module IN (
-        'Cold Calls', 'Clients', 'Projects', 'Deliverables', 'Tasks', 'Finance', 'Meetings', 'Recycle Bin', 'Admin', 'System'
+        'Cold Calls', 'Clients', 'Projects', 'Deliverables', 'Tasks', 'Finance', 'Meetings', 'Documents', 'Recycle Bin', 'Admin', 'System'
     )),
     record_type TEXT NOT NULL,
     record_id TEXT NOT NULL,
@@ -552,3 +552,50 @@ CREATE POLICY "Audit Logs Insert Operational" ON public.audit_logs
 REVOKE UPDATE, DELETE ON public.audit_logs FROM PUBLIC, authenticated, anon;
 
 
+
+-- =============================================================================
+-- 15. DOCUMENTS & SOP VAULT (ROLE-GATED + EMPLOYEE SOP ASSIGNMENT)
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS public.documents (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    category TEXT NOT NULL CHECK (category IN ('Invoice', 'Agreement', 'SOP', 'Other')),
+    file_name TEXT NOT NULL,
+    file_size TEXT,
+    file_url TEXT,
+    file_type TEXT DEFAULT 'application/pdf',
+    client_id TEXT REFERENCES public.clients(id) ON DELETE SET NULL,
+    client_name TEXT,
+    project_id TEXT REFERENCES public.projects(id) ON DELETE SET NULL,
+    project_title TEXT,
+    uploaded_by TEXT NOT NULL,
+    upload_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    notes TEXT,
+    tags TEXT[] DEFAULT '{}',
+    assigned_employee_ids TEXT[] DEFAULT '{}',
+    is_archived BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+ALTER TABLE public.documents ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Documents Admin Full Access" ON public.documents
+    FOR ALL USING (public.get_user_role() IN ('ADMIN', 'SUPER_ADMIN'));
+
+CREATE POLICY "Documents Chair SOP Access" ON public.documents
+    FOR ALL USING (public.get_user_role() = 'CHAIR' AND category = 'SOP')
+    WITH CHECK (public.get_user_role() = 'CHAIR' AND category = 'SOP');
+
+CREATE POLICY "Documents Employee Assigned SOP View" ON public.documents
+    FOR SELECT USING (
+        public.get_user_role() IN ('EMPLOYEE', 'PROJECT_MANAGER', 'CONTRACTOR')
+        AND category = 'SOP'
+        AND (
+            auth.uid()::text = ANY(assigned_employee_ids)
+            OR (auth.jwt() ->> 'email') = ANY(assigned_employee_ids)
+        )
+    );
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.documents TO authenticated;
+GRANT ALL ON public.documents TO service_role;

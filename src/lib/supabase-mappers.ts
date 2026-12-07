@@ -5,6 +5,7 @@ import {
   AuditLogEntry,
   Client,
   ColdCallProspect,
+  CompanyDocument,
   Deliverable,
   ExpenseItem,
   InvestmentRecord,
@@ -298,6 +299,26 @@ export const mapBackup = (r: any): SystemBackup => ({
   status: r.status === 'In Progress' ? 'In Progress' : 'Completed',
 });
 
+export const mapDocument = (r: any): CompanyDocument => ({
+  id: r.id,
+  title: r.title,
+  category: r.category,
+  fileName: r.file_name,
+  fileSize: r.file_size || '0 KB',
+  fileUrl: r.file_url || undefined,
+  fileType: r.file_type || 'application/pdf',
+  clientId: r.client_id || undefined,
+  clientName: r.client_name || undefined,
+  projectId: r.project_id || undefined,
+  projectTitle: r.project_title || undefined,
+  uploadedBy: r.uploaded_by,
+  uploadDate: r.upload_date || new Date().toISOString().split('T')[0],
+  notes: r.notes || undefined,
+  tags: Array.isArray(r.tags) ? r.tags : [],
+  assignedEmployeeIds: Array.isArray(r.assigned_employee_ids) ? r.assigned_employee_ids : [],
+  isArchived: Boolean(r.is_archived),
+});
+
 export async function loadSupabaseDashboardData(supabase: SupabaseClient) {
   const [
     profilesRes,
@@ -315,6 +336,7 @@ export async function loadSupabaseDashboardData(supabase: SupabaseClient) {
     recycleBinRes,
     auditLogsRes,
     backupsRes,
+    documentsRes,
   ] = await Promise.all([
     supabase.from('profiles').select('*').order('created_at', { ascending: false }),
     supabase.from('clients').select('*').order('created_at', { ascending: false }),
@@ -331,6 +353,7 @@ export async function loadSupabaseDashboardData(supabase: SupabaseClient) {
     supabase.from('recycle_bin').select('*').eq('is_restored', false).order('deleted_at', { ascending: false }),
     supabase.from('audit_logs').select('*').order('timestamp', { ascending: false }).limit(200),
     supabase.from('backups').select('*').order('created_at', { ascending: false }),
+    supabase.from('documents').select('*').order('created_at', { ascending: false }),
   ]);
 
   return {
@@ -349,6 +372,7 @@ export async function loadSupabaseDashboardData(supabase: SupabaseClient) {
     recycleBin: (recycleBinRes.data || []).map(mapRecycleBinItem),
     auditLogs: (auditLogsRes.data || []).map(mapAuditLog),
     backups: (backupsRes.data || []).map(mapBackup),
+    documents: (documentsRes.data || []).map(mapDocument),
   };
 }
 
@@ -597,6 +621,26 @@ export const toBackupRow = (b: SystemBackup) => ({
   status: b.status,
 });
 
+export const toDocumentRow = (d: CompanyDocument) => ({
+  id: d.id,
+  title: d.title,
+  category: d.category,
+  file_name: d.fileName,
+  file_size: d.fileSize || '0 KB',
+  file_url: d.fileUrl || null,
+  file_type: d.fileType || 'application/pdf',
+  client_id: d.clientId || null,
+  client_name: d.clientName || null,
+  project_id: d.projectId || null,
+  project_title: d.projectTitle || null,
+  uploaded_by: d.uploadedBy,
+  upload_date: normalizeDateString(d.uploadDate, new Date().toISOString().split('T')[0]),
+  notes: d.notes || null,
+  tags: d.tags || [],
+  assigned_employee_ids: d.assignedEmployeeIds || [],
+  is_archived: Boolean(d.isArchived),
+});
+
 const VALID_AUDIT_ACTIONS = new Set([
   'CREATE',
   'UPDATE',
@@ -696,6 +740,7 @@ const TABLE_SYNC_CONFIG = [
   { key: 'meetings', table: 'meetings', mapper: toMeetingRow },
   { key: 'meetingNotifications', table: 'meeting_notifications', mapper: toMeetingNotificationRow },
   { key: 'coldCalls', table: 'cold_calls', mapper: toColdCallRow },
+  { key: 'documents', table: 'documents', mapper: toDocumentRow },
   { key: 'recycleBin', table: 'recycle_bin', mapper: toRecycleBinRow },
   { key: 'backups', table: 'backups', mapper: toBackupRow },
 ] as const;
