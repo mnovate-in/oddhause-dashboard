@@ -148,7 +148,6 @@ export const TransactionsTable: React.FC = () => {
               <th className="py-2 px-3 font-semibold">Method</th>
               <th className="py-2 px-3 font-semibold text-right">Due Amount (₹)</th>
               <th className="py-2 px-3 font-semibold">Status</th>
-              <th className="py-2 px-3 font-semibold text-right">Total amount After Expenses</th>
               <th className="py-2 px-3 font-semibold">Notes</th>
               <th className="py-2 px-3 font-semibold text-right">Actions</th>
             </tr>
@@ -227,11 +226,6 @@ export const TransactionsTable: React.FC = () => {
                     }`}>
                       {t.status}
                     </span>
-                  </td>
-
-                  {/* Total Amount After Expenses */}
-                  <td className="py-2.5 px-3 text-right font-bold text-[#171717] tabular-nums whitespace-nowrap bg-[#FAFAFA]">
-                    {formatCurrency(t.totalAmountAfterExpenses !== undefined ? t.totalAmountAfterExpenses : t.amount)}
                   </td>
 
                   {/* Notes */}
