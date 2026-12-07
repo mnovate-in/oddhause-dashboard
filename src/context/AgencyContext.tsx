@@ -367,6 +367,7 @@ interface AgencyContextType {
   addColdCallProspect: (prospect: Omit<ColdCallProspect, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateColdCallProspect: (id: string, updates: Partial<ColdCallProspect>) => void;
   deleteColdCallProspect: (id: string) => void;
+  deleteColdCallsBulk: (ids: string[]) => void;
   logColdCallAttempt: (prospectId: string, log: Omit<ColdCallCallLog, 'id'>) => void;
   convertColdCallToClient: (prospectId: string) => void;
   updateColdCallConfig: (newConfig: Partial<ColdCallDropdownConfig>) => void;
@@ -2494,6 +2495,43 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
   };
 
+  const deleteColdCallsBulk = (ids: string[]) => {
+    if (ids.length === 0) return;
+    const idSet = new Set(ids);
+    const toDelete = coldCalls.filter(c => idSet.has(c.id));
+    if (toDelete.length === 0) return;
+
+    const now = new Date().toISOString();
+    const exp = new Date(Date.now() + TEN_DAYS_MS).toISOString();
+    const binItems: RecycleBinItem[] = toDelete.map((p, idx) => ({
+      id: `bin-cc-${Date.now()}-${idx}-${p.id}`,
+      recordId: p.id,
+      recordType: 'ColdCall' as any,
+      recordName: p.companyName || p.contactPerson || p.id,
+      originalLocation: `Cold Calls (${p.industry || 'General'})`,
+      deletedAt: now,
+      deletedBy: currentUser.name,
+      deletedById: currentUser.id,
+      expiresAt: exp,
+      originalData: p,
+    }));
+
+    const remaining = coldCalls.filter(c => !idSet.has(c.id));
+    const updatedBin = [...binItems, ...recycleBin];
+    setColdCalls(remaining);
+    setRecycleBin(updatedBin);
+    persistState({ coldCalls: remaining, recycleBin: updatedBin });
+
+    logAuditEvent({
+      actionType: 'DELETE',
+      module: 'Cold Calls',
+      recordType: 'ColdCallProspect',
+      recordId: 'bulk-delete',
+      recordName: `${toDelete.length} prospects`,
+      description: `Bulk moved ${toDelete.length} cold call prospect(s) to Recycle Bin.`
+    });
+  };
+
   const logColdCallAttempt = (prospectId: string, logData: Omit<ColdCallCallLog, 'id'>) => {
     const target = coldCalls.find(c => c.id === prospectId);
     if (!target) return;
@@ -3377,6 +3415,7 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         addColdCallProspect,
         updateColdCallProspect,
         deleteColdCallProspect,
+        deleteColdCallsBulk,
         logColdCallAttempt,
         convertColdCallToClient,
         updateColdCallConfig,

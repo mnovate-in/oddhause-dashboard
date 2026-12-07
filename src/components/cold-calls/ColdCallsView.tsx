@@ -60,6 +60,7 @@ export const ColdCallsView: React.FC = () => {
     addColdCallProspect, 
     updateColdCallProspect, 
     deleteColdCallProspect, 
+    deleteColdCallsBulk,
     requestDelete,
     logColdCallAttempt, 
     convertColdCallToClient, 
@@ -91,8 +92,9 @@ export const ColdCallsView: React.FC = () => {
   const [prospectForHistory, setProspectForHistory] = useState<ColdCallProspect | null>(null);
   const [prospectToEdit, setProspectToEdit] = useState<ColdCallProspect | null>(null);
 
-  // File Input for CSV Import
+  // File Input for CSV Import & Multi-Select
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   // Quick Log Call Form State
   const [logCallForm, setLogCallForm] = useState({
@@ -211,27 +213,28 @@ export const ColdCallsView: React.FC = () => {
       }
 
       const headers = rows[0].map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
-      const findCol = (candidates: string[], fallbackIdx: number): number => {
-        const idx = headers.findIndex((h) => candidates.some((c) => h === c || h.includes(c)));
-        return idx !== -1 ? idx : fallbackIdx;
+      const findCol = (candidates: string[]): number => {
+        return headers.findIndex((h) => candidates.some((c) => h === c || h.includes(c)));
       };
+      const getVal = (parts: string[], idx: number): string =>
+        idx >= 0 && idx < parts.length ? (parts[idx] || '').trim() : '';
 
-      const colDate = findCol(['date', 'calldate'], 0);
-      const colCompany = findCol(['companyname', 'company', 'businessname', 'clientname', 'organization'], 1);
-      const colContact = findCol(['contactperson', 'contactname', 'contact', 'leadname', 'name'], 2);
-      const colDesig = findCol(['designation', 'role', 'title', 'position'], 3);
-      const colPhone = findCol(['phonenumber', 'phone', 'mobile', 'contactnumber', 'tel'], 4);
-      const colWa = findCol(['whatsappnumber', 'whatsapp', 'wa'], 5);
-      const colIndustry = findCol(['industry', 'sector', 'category', 'niche'], 6);
-      const colLocation = findCol(['location', 'address', 'city', 'place', 'area'], 7);
-      const colReq = findCol(['requirementneed', 'requirement', 'need', 'service', 'scope'], 8);
-      const colStatus = findCol(['callstatus', 'status'], 9);
-      const colResponse = findCol(['response', 'outcome', 'feedback'], 10);
-      const colFollowUpDate = findCol(['followupdate', 'nextfollowup', 'callbackdate'], 11);
-      const colFollowUpStatus = findCol(['followupstatus'], 12);
-      const colPriority = findCol(['priority'], 13);
-      const colRemarks = findCol(['remarks', 'notes', 'comment'], 14);
-      const colChair = findCol(['assignedchair', 'assignedto', 'owner', 'chair'], 15);
+      const colDate = findCol(['date', 'calldate']);
+      const colCompany = findCol(['companyname', 'company', 'businessname', 'clientname', 'organization']);
+      const colContact = findCol(['contactperson', 'contactname', 'contact', 'leadname', 'name']);
+      const colDesig = findCol(['designation', 'role', 'title', 'position']);
+      const colPhone = findCol(['phonenumber', 'phone', 'mobile', 'contactnumber', 'tel']);
+      const colWa = findCol(['whatsappnumber', 'whatsapp', 'wa']);
+      const colIndustry = findCol(['industry', 'sector', 'category', 'niche']);
+      const colLocation = findCol(['location', 'address', 'city', 'place', 'area']);
+      const colReq = findCol(['requirementneed', 'requirement', 'need', 'service', 'scope']);
+      const colStatus = findCol(['callstatus', 'status']);
+      const colResponse = findCol(['response', 'outcome', 'feedback']);
+      const colFollowUpDate = findCol(['followupdate', 'nextfollowup', 'callbackdate']);
+      const colFollowUpStatus = findCol(['followupstatus']);
+      const colPriority = findCol(['priority']);
+      const colRemarks = findCol(['remarks', 'notes', 'comment']);
+      const colChair = findCol(['assignedchair', 'assignedto', 'owner', 'chair']);
 
       const CALL_STATUSES: CallStatus[] = ['Not Started', 'Done', 'Follow-Up Required', 'Not Reachable', 'No Answer', 'Completed'];
       const RESPONSES: CallResponse[] = ['Yes', 'No', 'Interested', 'Not Interested', 'Call Later', 'Meeting Scheduled', 'Proposal Requested'];
@@ -239,44 +242,43 @@ export const ColdCallsView: React.FC = () => {
       const PRIORITIES: PriorityLevel[] = ['High', 'Medium', 'Low'];
 
       const imported: Array<Omit<ColdCallProspect, 'id' | 'createdAt' | 'updatedAt'>> = [];
-      const fallbackDate = new Date().toISOString().split('T')[0];
 
       for (let i = 1; i < rows.length; i++) {
         const parts = rows[i];
-        const company = (parts[colCompany] || '').trim();
-        const contact = (parts[colContact] || '').trim();
-        if (!company && !contact) continue;
+        if (!parts.some((cell) => cell.trim().length > 0)) continue;
 
-        const phone = (parts[colPhone] || '').trim();
-        const wa = (parts[colWa] || '').trim();
+        const company = getVal(parts, colCompany);
+        const contact = getVal(parts, colContact);
+        const phone = getVal(parts, colPhone);
+        if (!company && !contact && !phone) continue;
 
         imported.push({
-          date: normalizeDateString(parts[colDate], fallbackDate),
-          companyName: company || 'Unknown Company',
-          contactPerson: contact || 'Lead Contact',
-          designation: (parts[colDesig] || '').trim(),
+          date: colDate >= 0 ? normalizeDateString(getVal(parts, colDate), '') : '',
+          companyName: company,
+          contactPerson: contact,
+          designation: getVal(parts, colDesig),
           phoneNumber: phone,
-          whatsappNumber: wa || phone,
-          industry: (parts[colIndustry] || '').trim() || 'General Corporate',
-          location: (parts[colLocation] || '').trim(),
-          requirementNeed: (parts[colReq] || '').trim(),
-          callStatus: matchAllowedOption(parts[colStatus], CALL_STATUSES, 'Not Started', {
+          whatsappNumber: getVal(parts, colWa),
+          industry: getVal(parts, colIndustry),
+          location: getVal(parts, colLocation),
+          requirementNeed: getVal(parts, colReq),
+          callStatus: matchAllowedOption(getVal(parts, colStatus), CALL_STATUSES, 'Not Started', {
             pending: 'Not Started',
             'follow up': 'Follow-Up Required',
             followup: 'Follow-Up Required',
             unreachable: 'Not Reachable',
           }),
-          response: matchAllowedOption(parts[colResponse], RESPONSES, 'Call Later', {
+          response: matchAllowedOption(getVal(parts, colResponse), RESPONSES, 'Call Later', {
             'call back': 'Call Later',
             callback: 'Call Later',
             meeting: 'Meeting Scheduled',
             proposal: 'Proposal Requested',
           }),
-          followUpDate: normalizeDateString(parts[colFollowUpDate], ''),
-          followUpStatus: matchAllowedOption(parts[colFollowUpStatus], FOLLOW_UP_STATUSES, 'Not Done'),
-          priority: matchAllowedOption(parts[colPriority], PRIORITIES, 'Medium'),
-          remarks: (parts[colRemarks] || '').trim(),
-          assignedChair: (parts[colChair] || '').trim() || currentUser.name,
+          followUpDate: colFollowUpDate >= 0 ? normalizeDateString(getVal(parts, colFollowUpDate), '') : '',
+          followUpStatus: matchAllowedOption(getVal(parts, colFollowUpStatus), FOLLOW_UP_STATUSES, 'Not Done'),
+          priority: matchAllowedOption(getVal(parts, colPriority), PRIORITIES, 'Medium'),
+          remarks: getVal(parts, colRemarks),
+          assignedChair: getVal(parts, colChair),
         });
       }
 
@@ -504,6 +506,19 @@ export const ColdCallsView: React.FC = () => {
             <Upload size={13} />
             <span>Import CSV</span>
           </button>
+
+          {selectedIds.length > 0 && (
+            <button
+              onClick={() => {
+                deleteColdCallsBulk(selectedIds);
+                setSelectedIds([]);
+              }}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded text-xs font-semibold transition-colors shadow-sm"
+            >
+              <Trash2 size={13} />
+              <span>Delete Selected ({selectedIds.length})</span>
+            </button>
+          )}
 
           <button
             onClick={exportColdCallsToCSV}
@@ -761,6 +776,21 @@ export const ColdCallsView: React.FC = () => {
             {/* Dark Green Google Sheets Style Header */}
             <thead className="sticky top-0 z-20 bg-[#137333] text-white font-bold text-[11px] tracking-wide select-none shadow-sm">
               <tr className="divide-x divide-white/20">
+                <th className="py-2.5 px-2.5 text-center w-9">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all rows"
+                    checked={filteredColdCalls.length > 0 && filteredColdCalls.every((c) => selectedIds.includes(c.id))}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedIds(filteredColdCalls.map((c) => c.id));
+                      } else {
+                        setSelectedIds([]);
+                      }
+                    }}
+                    className="cursor-pointer accent-white"
+                  />
+                </th>
                 <th onClick={() => handleSort('date')} className="py-2.5 px-3 whitespace-nowrap cursor-pointer hover:bg-[#0f5c29]">
                   <div className="flex items-center gap-1">
                     <span>Date</span>
@@ -834,7 +864,7 @@ export const ColdCallsView: React.FC = () => {
             <tbody className="divide-y divide-[#E5E5E5] font-sans">
               {filteredColdCalls.length === 0 ? (
                 <tr>
-                  <td colSpan={16} className="py-12 text-center text-[#737373] bg-white">
+                  <td colSpan={17} className="py-12 text-center text-[#737373] bg-white">
                     <PhoneCall size={28} className="mx-auto text-[#A3A3A3] mb-2" />
                     <div className="font-semibold text-[#171717]">No prospect records found</div>
                     <p className="text-xs text-[#737373] mt-0.5">Try clearing filters or click &quot;Add Prospect Row&quot;.</p>
@@ -855,13 +885,30 @@ export const ColdCallsView: React.FC = () => {
                     <tr
                       key={prospect.id}
                       className={`divide-x divide-[#E5E5E5] transition-colors hover:bg-[#e8f5e9]/50 ${
-                        isOverdue 
+                        selectedIds.includes(prospect.id)
+                          ? 'bg-emerald-50/70'
+                          : isOverdue 
                           ? 'bg-rose-50/50 hover:bg-rose-50' 
                           : isEven 
                             ? 'bg-[#F9FAFB]' 
                             : 'bg-white'
                       }`}
                     >
+                      <td className="py-2 px-2.5 text-center">
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${prospect.companyName || prospect.contactPerson}`}
+                          checked={selectedIds.includes(prospect.id)}
+                          onChange={(e) => {
+                            setSelectedIds((prev) =>
+                              e.target.checked
+                                ? [...prev, prospect.id]
+                                : prev.filter((id) => id !== prospect.id)
+                            );
+                          }}
+                          className="cursor-pointer accent-[#137333]"
+                        />
+                      </td>
                       {/* 1. Date (Directly Editable) */}
                       <td className="py-1 px-2 text-[#525252] font-mono text-[11px] whitespace-nowrap min-w-[125px]">
                         <input
