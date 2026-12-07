@@ -35,25 +35,40 @@ export async function POST(req: NextRequest) {
     }
 
     const adminClient = getSupabaseAdminClient();
-    const { data: profileById } = await adminClient
+    const { data: profileById, error: byIdError } = await adminClient
       .from('profiles')
       .select('*')
       .eq('id', authData.user.id)
       .maybeSingle();
 
-    const profile =
-      profileById ||
-      (
-        await adminClient
+    const { data: profileByEmail, error: byEmailError } = !profileById
+      ? await adminClient
           .from('profiles')
           .select('*')
-          .eq('email', normalizedEmail)
+          .ilike('email', normalizedEmail)
           .maybeSingle()
-      ).data;
+      : { data: null, error: null };
+
+    // Fallback to the authenticated user's own session client if adminClient key fails
+    const { data: profileViaUser } =
+      !profileById && !profileByEmail
+        ? await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', authData.user.id)
+            .maybeSingle()
+        : { data: null };
+
+    const profile = profileById || profileByEmail || profileViaUser;
 
     if (!profile) {
+      const dbErr = byIdError?.message || byEmailError?.message;
       return NextResponse.json(
-        { error: 'Account profile not found. Please contact your Super Admin.' },
+        {
+          error: dbErr
+            ? `Profile lookup failed: ${dbErr}`
+            : 'Account profile not found. Please contact your Super Admin.',
+        },
         { status: 403 }
       );
     }
