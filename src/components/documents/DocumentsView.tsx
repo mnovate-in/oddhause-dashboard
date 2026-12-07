@@ -66,7 +66,6 @@ export const DocumentsView: React.FC = () => {
     clientName: '',
     projectId: '',
     projectTitle: '',
-    version: 'v1.0',
     tags: 'Verified, Final',
     notes: ''
   });
@@ -113,7 +112,6 @@ export const DocumentsView: React.FC = () => {
       projectId: addForm.projectId || undefined,
       projectTitle: matchedProject?.title || (addForm.projectId ? addForm.projectTitle : undefined),
       uploadedBy: currentUser.name,
-      version: addForm.version || 'v1.0',
       notes: addForm.notes.trim(),
       tags: addForm.tags.split(',').map(t => t.trim()).filter(Boolean),
       isArchived: false
@@ -131,7 +129,6 @@ export const DocumentsView: React.FC = () => {
       clientName: '',
       projectId: '',
       projectTitle: '',
-      version: 'v1.0',
       tags: 'Verified, Final',
       notes: ''
     });
@@ -154,7 +151,6 @@ Document: ${doc.title}
 Category: ${doc.category}
 File Name: ${doc.fileName}
 Client: ${doc.clientName || 'Internal Company Document'}
-Version: ${doc.version || 'v1.0'}
 Uploaded By: ${doc.uploadedBy}
 Date: ${doc.uploadDate}
 Notes: ${doc.notes || 'None'}
@@ -375,11 +371,6 @@ Status: Verified Official Copy
                             PDF
                           </span>
                           <span className="truncate" title={doc.title}>{doc.title}</span>
-                          {doc.version && (
-                            <span className="text-[10px] bg-neutral-100 text-[#525252] font-mono px-1 rounded border border-[#E5E5E5] flex-shrink-0">
-                              {doc.version}
-                            </span>
-                          )}
                         </div>
                       </td>
 
@@ -544,17 +535,6 @@ Status: Verified Official Copy
                     <option value="Other">Other Operational PDF</option>
                   </select>
                 </div>
-
-                <div>
-                  <label className="block font-medium text-[#737373] mb-1">Version</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. v1.0, v2.1"
-                    value={addForm.version}
-                    onChange={(e) => setAddForm(prev => ({ ...prev, version: e.target.value }))}
-                    className="w-full px-2.5 py-1.5 bg-[#F4F4F5] border border-[#E5E5E5] rounded text-xs focus:outline-none focus:border-[#171717]"
-                  />
-                </div>
               </div>
 
               {/* PDF File Upload Zone */}
@@ -683,8 +663,6 @@ Status: Verified Official Copy
                   <div className="text-[11px] text-[#737373] flex items-center gap-2 mt-0.5">
                     <span>{documentToView.category}</span>
                     <span>•</span>
-                    <span>{documentToView.version || 'v1.0'}</span>
-                    <span>•</span>
                     <span>{documentToView.fileSize}</span>
                   </div>
                 </div>
@@ -808,16 +786,6 @@ Status: Verified Official Copy
                     <option value="SOP">SOP</option>
                     <option value="Other">Other</option>
                   </select>
-                </div>
-
-                <div>
-                  <label className="block font-medium text-[#737373] mb-1">Version</label>
-                  <input
-                    type="text"
-                    value={documentToEdit.version || ''}
-                    onChange={(e) => setDocumentToEdit({ ...documentToEdit, version: e.target.value })}
-                    className="w-full px-2.5 py-1.5 bg-[#F4F4F5] border border-[#E5E5E5] rounded text-xs focus:outline-none focus:border-[#171717]"
-                  />
                 </div>
               </div>
 
