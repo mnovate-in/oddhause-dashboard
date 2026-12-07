@@ -1057,53 +1057,29 @@ export const ColdCallsView: React.FC = () => {
                       {/* 16. Actions */}
                       <td className="py-2 px-2 text-center whitespace-nowrap">
                         <div className="flex items-center justify-center gap-1">
-                          {/* Log Call Action */}
-                          <button
-                            onClick={() => {
-                              setProspectToLogCall(prospect);
-                              setLogCallForm({
-                                callStatus: 'Done',
-                                response: prospect.response || 'Interested',
-                                followUpDate: prospect.followUpDate || todayStr,
-                                followUpStatus: 'Scheduled',
-                                remarks: prospect.remarks,
-                                requirementNeed: prospect.requirementNeed
-                              });
-                            }}
-                            className="p-1 rounded text-[#137333] hover:bg-[#dcfce7] border border-transparent hover:border-[#bbf7d0]"
-                            title="Log Call Attempt & Outcomes"
-                          >
-                            <PhoneCall size={12} />
-                          </button>
-
-                          {/* Convert to Client */}
-                          {!prospect.isConvertedToClient && (
-                            <button
-                              onClick={() => setProspectToConvert(prospect)}
-                              className="p-1 rounded text-purple-700 hover:bg-purple-100 border border-transparent hover:border-purple-200"
-                              title="Convert to Active Client"
-                            >
-                              <UserCheck size={12} />
-                            </button>
-                          )}
-
-                          {/* Call History */}
-                          <button
-                            onClick={() => setProspectForHistory(prospect)}
-                            className="p-1 rounded text-[#525252] hover:bg-[#F4F4F5] border border-transparent hover:border-[#E5E5E5]"
-                            title="View Call History Logs"
-                          >
-                            <Clock size={12} />
-                          </button>
-
                           {/* Edit Full Row */}
                           <button
                             onClick={() => setProspectToEdit(prospect)}
                             className="p-1 rounded text-[#525252] hover:bg-[#F4F4F5] border border-transparent hover:border-[#E5E5E5]"
-                            title="Edit Prospect Information"
+                            title="Edit Prospect"
                           >
                             <Edit2 size={12} />
                           </button>
+
+                          {/* Convert to Client */}
+                          {!prospect.isConvertedToClient ? (
+                            <button
+                              onClick={() => setProspectToConvert(prospect)}
+                              className="p-1 rounded text-purple-700 hover:bg-purple-100 border border-transparent hover:border-purple-200"
+                              title="Convert to Client"
+                            >
+                              <UserCheck size={12} />
+                            </button>
+                          ) : (
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-semibold">
+                              Converted
+                            </span>
+                          )}
 
                           {/* Delete to Recycle Bin */}
                           {(isAdmin || isChair) && (
@@ -1548,73 +1524,6 @@ export const ColdCallsView: React.FC = () => {
                 className="px-4 py-1.5 bg-purple-700 hover:bg-purple-800 text-white rounded text-xs font-semibold shadow-sm"
               >
                 Confirm & Create Client
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL 4: CALL HISTORY TIMELINE */}
-      {prospectForHistory && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white rounded-lg border border-[#E5E5E5] shadow-2xl max-w-lg w-full p-5 space-y-4 max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-2.5">
-              <div>
-                <h3 className="text-sm font-bold text-[#171717]">
-                  Outreach Call History: {prospectForHistory.companyName}
-                </h3>
-                <p className="text-[11px] text-[#737373]">
-                  Contact: {prospectForHistory.contactPerson} • {prospectForHistory.phoneNumber}
-                </p>
-              </div>
-              <button onClick={() => setProspectForHistory(null)} className="text-[#737373] hover:text-[#171717] p-1">
-                <X size={16} />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto space-y-2.5 text-xs">
-              {(prospectForHistory.callLogs && prospectForHistory.callLogs.length > 0) ? (
-                prospectForHistory.callLogs.map((log, idx) => (
-                  <div key={log.id || idx} className="p-3 bg-[#FAFAFA] border border-[#E5E5E5] rounded space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-[#171717]">
-                        {log.callDate} {log.callTime && `@ ${log.callTime}`}
-                      </span>
-                      <span className="text-[10px] text-[#737373]">By: {log.callerName}</span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <span className={`px-2 py-0.5 rounded-full text-[9px] font-semibold ${getCallStatusPill(log.callStatus)}`}>
-                        {log.callStatus}
-                      </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[9px] font-medium ${getResponsePill(log.response)}`}>
-                        Response: {log.response}
-                      </span>
-                      {log.followUpDate && (
-                        <span className="text-[10px] text-amber-800 font-mono">
-                          Follow-Up: {formatDate(log.followUpDate)}
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="text-[11px] text-[#525252] mt-1 bg-white p-2 rounded border border-[#E5E5E5]">
-                      {log.remarks}
-                    </p>
-                  </div>
-                ))
-              ) : (
-                <div className="text-center py-8 text-[#737373]">
-                  No prior call logs logged yet. Initial record created on {prospectForHistory.date}.
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-center justify-end pt-2 border-t border-[#E5E5E5]">
-              <button
-                onClick={() => setProspectForHistory(null)}
-                className="px-3 py-1.5 bg-[#171717] text-white hover:bg-black rounded text-xs font-semibold"
-              >
-                Close
               </button>
             </div>
           </div>
