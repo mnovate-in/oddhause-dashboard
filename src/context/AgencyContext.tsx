@@ -168,7 +168,7 @@ function reconcileAllEntities(
       sum + (Number(t.projectValue) || 0), 0
     );
 
-    const contractValue = Math.max(Number(p.contractValue) || 0, txnProjectValue, txnIncomeReceived);
+    const contractValue = Number(p.contractValue) || txnProjectValue || txnIncomeReceived || 0;
     const amountReceived = projTxns.length > 0 ? txnIncomeReceived : (Number(p.amountReceived) || 0);
     const outstandingAmount = Math.max(0, contractValue - amountReceived);
     const netEarnings = amountReceived - projExpenses;
@@ -268,12 +268,9 @@ function reconcileAllEntities(
     const projectsContractSum = clientProjects.reduce((sum, p) => sum + (Number(p.contractValue) || 0), 0);
     const projectsReceivedSum = clientProjects.reduce((sum, p) => sum + (Number(p.amountReceived) || 0), 0);
 
-    const calculatedContractValue = Math.max(
-      Number(c.contractValue) || 0,
-      projectsContractSum,
-      clientTxnProjectValue,
-      clientTxnReceived
-    );
+    const calculatedContractValue = clientProjects.length > 0
+      ? projectsContractSum
+      : (Number(c.contractValue) || clientTxnProjectValue || clientTxnReceived || 0);
 
     const calculatedAmountReceived = clientTxns.length > 0
       ? clientTxnReceived

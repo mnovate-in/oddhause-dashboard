@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useAgency } from '@/context/AgencyContext';
 import { formatCurrency, formatDate } from '@/lib/utils';
+import { normalizeDateString } from '@/lib/csv';
 import { Transaction } from '@/types';
 
 export const TransactionsTable: React.FC = () => {
@@ -175,7 +176,7 @@ export const TransactionsTable: React.FC = () => {
 
                   {/* Date */}
                   <td className="py-2.5 px-3 text-[#525252] tabular-nums whitespace-nowrap text-[11px]">
-                    {t.date || '—'}
+                    {t.date ? formatDate(t.date) : '—'}
                   </td>
 
                   {/* Company / Brand Name */}
@@ -245,7 +246,10 @@ export const TransactionsTable: React.FC = () => {
                   {/* Actions */}
                   <td className="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
                     <button
-                      onClick={() => setEditingTxn(t)}
+                      onClick={() => setEditingTxn({
+                        ...t,
+                        date: normalizeDateString(t.date, new Date().toISOString().split('T')[0]),
+                      })}
                       className="px-2 py-0.5 bg-neutral-100 hover:bg-neutral-200 text-[#171717] rounded text-[10px] font-medium"
                     >
                       Edit
@@ -320,7 +324,7 @@ export const TransactionsTable: React.FC = () => {
                   <input
                     type="date"
                     required
-                    value={editingTxn.date || ''}
+                    value={normalizeDateString(editingTxn.date, '')}
                     onChange={(e) => setEditingTxn({ ...editingTxn, date: e.target.value })}
                     className="w-full mt-1 bg-[#F4F4F5] border border-[#E5E5E5] rounded p-2 text-xs text-[#171717] focus:outline-none"
                   />

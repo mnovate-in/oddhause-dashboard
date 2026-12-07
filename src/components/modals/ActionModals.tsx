@@ -27,7 +27,7 @@ export const ActionModals: React.FC = () => {
     title: '',
     clientId: clients[0]?.id || '',
     serviceCategory: 'Creative Management & Production',
-    contractValue: 10000,
+    contractValue: 0,
     deadline: todayStr,
     description: '',
     priority: 'Medium' as PriorityType,
@@ -71,10 +71,10 @@ export const ActionModals: React.FC = () => {
     paymentStatus: 'Paid Fully',
     paymentMethod: 'UPI' as const,
     date: new Date().toISOString().split('T')[0],
-    projectValue: 5000,
-    amount: 5000,
+    projectValue: 0,
+    amount: 0,
     dueAmount: 0,
-    notes: 'Payment verified and deposited.'
+    notes: ''
   });
 
   // State for Expense Form
@@ -106,8 +106,8 @@ export const ActionModals: React.FC = () => {
     contactPerson: '',
     contactEmail: '',
     notes: '',
-    contractValue: 5000,
-    amountReceived: 5000,
+    contractValue: 0,
+    amountReceived: 0,
     outstandingBalance: 0
   });
 
