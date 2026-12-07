@@ -59,18 +59,51 @@ export async function POST(req: NextRequest) {
             .maybeSingle()
         : { data: null };
 
-    const profile = profileById || profileByEmail || profileViaUser;
+    let profile = profileById || profileByEmail || profileViaUser;
 
+    // Auto-provision profile if user exists in Supabase Auth but has no profile row yet
     if (!profile) {
-      const dbErr = byIdError?.message || byEmailError?.message;
-      return NextResponse.json(
-        {
-          error: dbErr
-            ? `Profile lookup failed: ${dbErr}`
-            : 'Account profile not found. Please contact your Super Admin.',
-        },
-        { status: 403 }
-      );
+      const fallbackName =
+        authData.user.user_metadata?.full_name || normalizedEmail.split('@')[0];
+      const fallbackRole = authData.user.user_metadata?.role || 'EMPLOYEE';
+      const newProfilePayload = {
+        id: authData.user.id,
+        email: normalizedEmail,
+        full_name: fallbackName,
+        role: fallbackRole,
+        title: 'Team Member',
+        status: 'Active',
+      };
+
+      const { data: createdByAdmin } = await adminClient
+        .from('profiles')
+        .upsert(newProfilePayload, { onConflict: 'email' })
+        .select('*')
+        .maybeSingle();
+
+      if (createdByAdmin) {
+        profile = createdByAdmin;
+      } else {
+        const { data: createdByUser, error: userCreateErr } = await supabase
+          .from('profiles')
+          .upsert(newProfilePayload, { onConflict: 'email' })
+          .select('*')
+          .maybeSingle();
+
+        if (createdByUser) {
+          profile = createdByUser;
+        } else {
+          const dbErr = userCreateErr?.message || byIdError?.message || byEmailError?.message;
+          return NextResponse.json(
+            {
+              error: dbErr
+                ? `Profile lookup failed: ${dbErr}`
+                : 'Account profile not found. Please contact your Super Admin.',
+            },
+            { status: 403 }
+          );
+        }
+      }
     }
 
     if (profile.status === 'Deactivated') {

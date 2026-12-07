@@ -29,6 +29,40 @@ ON CONFLICT (email) DO UPDATE SET
     title = EXCLUDED.title,
     full_name = EXCLUDED.full_name;
 
+-- Automatically create/sync public.profiles whenever a user is created in Supabase Auth
+CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
+RETURNS TRIGGER AS $$
+DECLARE
+    resolved_name TEXT;
+    resolved_role TEXT;
+BEGIN
+    resolved_name := COALESCE(
+        NULLIF(NEW.raw_user_meta_data ->> 'full_name', ''),
+        split_part(NEW.email, '@', 1)
+    );
+    resolved_role := COALESCE(
+        NULLIF(NEW.raw_user_meta_data ->> 'role', ''),
+        'EMPLOYEE'
+    );
+    IF resolved_role NOT IN ('SUPER_ADMIN', 'CHAIR', 'ADMIN', 'PROJECT_MANAGER', 'EMPLOYEE', 'CONTRACTOR') THEN
+        resolved_role := 'EMPLOYEE';
+    END IF;
+
+    INSERT INTO public.profiles (id, email, full_name, role, title, status)
+    VALUES (NEW.id, lower(NEW.email), resolved_name, resolved_role, 'Team Member', 'Active')
+    ON CONFLICT (email) DO UPDATE SET
+        id = EXCLUDED.id,
+        full_name = COALESCE(NULLIF(public.profiles.full_name, ''), EXCLUDED.full_name);
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+    AFTER INSERT ON auth.users
+    FOR EACH ROW EXECUTE FUNCTION public.handle_new_auth_user();
+
 -- 2. CLIENTS
 CREATE TABLE IF NOT EXISTS public.clients (
     id TEXT PRIMARY KEY,
