@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 -- Seed Founder and Chair Accounts
 INSERT INTO public.profiles (email, full_name, role, title, status)
 VALUES 
-    ('admin.oddhouse@gmail.com', 'Mohammed Nadeem A', 'ADMIN', 'Founder & Admin', 'Active'),
+    ('admin@oddhause.com', 'Mohammed Nadeem A', 'ADMIN', 'Founder & Admin', 'Active'),
     ('mdnadeem2079@gmail.com', 'Mohammed Nadeem A', 'CHAIR', 'Founder & Chair Member', 'Active'),
     ('fayaz@oddhause.com', 'Mohammed Fayaz S', 'CHAIR', 'Chair Member', 'Active'),
     ('Guru@oddhause.com', 'Guru Prasath R', 'CHAIR', 'Chair Member', 'Active')
