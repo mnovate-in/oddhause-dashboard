@@ -73,13 +73,13 @@ export const FinanceView: React.FC<FinanceViewProps> = ({ initialSubTab = 'overv
   const [newInvestmentForm, setNewInvestmentForm] = useState({
     investmentDate: new Date().toISOString().split('T')[0],
     investmentType: 'IPO Allocation',
-    investedIn: 'Jio Platforms IPO',
-    investedAmount: 13428,
-    returnsIn: 'Demat Equity Returns',
-    returnsAmount: 16038,
-    profitAmount: 2610,
+    investedIn: '',
+    investedAmount: 0,
+    returnsIn: '',
+    returnsAmount: 0,
+    profitAmount: 0,
     lossAmount: 0,
-    paidBy: 'Mohammed Nadeem A',
+    paidBy: '',
     status: 'Completed' as const
   });
 
@@ -645,7 +645,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({ initialSubTab = 'overv
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Jio Platforms IPO"
+                  placeholder="e.g. Equity / Mutual Fund / IPO Name"
                   value={newInvestmentForm.investedIn}
                   onChange={e => setNewInvestmentForm({ ...newInvestmentForm, investedIn: e.target.value })}
                   className="w-full bg-[#F4F4F5] border border-[#E5E5E5] rounded p-2 text-xs"

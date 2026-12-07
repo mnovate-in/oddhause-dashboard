@@ -456,7 +456,7 @@ export const ActionModals: React.FC = () => {
               <input
                 required
                 type="text"
-                placeholder="e.g. Complete pending poster design for V Beyond"
+                placeholder="e.g. Complete design review for client campaign"
                 value={taskForm.title}
                 onChange={e => setTaskForm({ ...taskForm, title: e.target.value })}
                 className="w-full bg-[#F4F4F5] border border-[#E5E5E5] rounded p-2 text-xs focus:outline-none"
@@ -589,7 +589,7 @@ export const ActionModals: React.FC = () => {
                 <input
                   required
                   type="text"
-                  placeholder="e.g. Kathai Media / Radiant Herb Luxe / New Company"
+                  placeholder="e.g. Client or Vendor Name"
                   value={txnForm.clientOrVendor}
                   onChange={e => {
                     const val = e.target.value;

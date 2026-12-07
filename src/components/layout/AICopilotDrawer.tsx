@@ -75,7 +75,7 @@ export const AICopilotDrawer: React.FC = () => {
       'Who owes us outstanding payments right now?',
       'Summarize total revenue and verified receipts across all clients.',
       'List our actual project expenses and deducted vendor costs.',
-      'What are our investment tracker details and Jio IPO profit?',
+      'What are our investment tracker details and realized profit?',
       'Which deliverables are currently pending delivery?',
       'What is the progress and status of our active projects?',
       'Which cold calls require follow-up or are overdue?',
@@ -162,11 +162,7 @@ export const AICopilotDrawer: React.FC = () => {
       // 1. SPECIFIC CLIENT MATCH
       const matchedClient = clients.find(c => 
         lower.includes(c.name.toLowerCase()) || 
-        (c.slug && lower.includes(c.slug.toLowerCase())) ||
-        (c.name.toLowerCase().includes('radiant') && (lower.includes('radiant') || lower.includes('rhl'))) ||
-        (c.name.toLowerCase().includes('beyond') && (lower.includes('beyond') || lower.includes('vb'))) ||
-        (c.name.toLowerCase().includes('kathai') && lower.includes('kathai')) ||
-        (c.name.toLowerCase().includes('growth secret') && (lower.includes('growth secret') || lower.includes('tgs')))
+        (c.slug && lower.includes(c.slug.toLowerCase()))
       );
 
       if (matchedClient) {
@@ -215,7 +211,7 @@ Currently, total outstanding balance across all clients is **₹${totalOutstandi
 
 ${breakdown}
 
-All other accounts (e.g. V Beyond Services, Kathai Media) have **₹0** outstanding balance (Paid Fully).`;
+All other client accounts have **₹0** outstanding balance.`;
 
           dataCard = {
             title: 'Outstanding Receivables',
@@ -244,7 +240,7 @@ All other accounts (e.g. V Beyond Services, Kathai Media) have **₹0** outstand
         lower.includes('net earnings')
       ) {
         replyText = `**ODDHAUSE Live Treasury & Revenue Summary**:
-• **Total Company Revenue Generated**: **₹${totalCompanyRevenueGenerated.toLocaleString('en-IN')}** (₹${totalPaymentsReceived.toLocaleString('en-IN')} client receipts + ₹${totalInvestmentProfit.toLocaleString('en-IN')} realized Jio IPO profit)
+• **Total Company Revenue Generated**: **₹${totalCompanyRevenueGenerated.toLocaleString('en-IN')}** (₹${totalPaymentsReceived.toLocaleString('en-IN')} client receipts + ₹${totalInvestmentProfit.toLocaleString('en-IN')} realized investment profit)
 • **Payments Received from Clients**: **₹${totalPaymentsReceived.toLocaleString('en-IN')}** (100% realized via verified UPI)
 • **Total Actual Expenses Deducted**: **₹${totalActualExpenses.toLocaleString('en-IN')}** (Hosting, domain, backend & logo outsourcing)
 • **Liquid Available Cash (After Expenses)**: **₹${totalAvailableCashAfterExpenses.toLocaleString('en-IN')}** (₹${totalCompanyRevenueGenerated.toLocaleString('en-IN')} minus ₹${totalActualExpenses.toLocaleString('en-IN')})
@@ -294,32 +290,27 @@ ${expenseItems}
           ]
         };
       }
-      // 5. INVESTMENTS / IPO / JIO
+      // 5. INVESTMENTS
       else if (
         lower.includes('invest') || 
         lower.includes('ipo') || 
-        lower.includes('jio') || 
         lower.includes('stock') || 
         lower.includes('return')
       ) {
+        const roiPct = totalInvestedAmount > 0 ? ((totalInvestmentProfit / totalInvestedAmount) * 100).toFixed(2) : '0.00';
         replyText = `**Investment Portfolio (Segregated Treasury)**:
-• **Instrument**: Jio Platforms IPO
-• **Investment Date**: 28 October 2026
-• **Paid By**: Mohammed Nadeem A
 • **Principal Invested**: **₹${totalInvestedAmount.toLocaleString('en-IN')}**
 • **Realized Returns**: **₹${totalInvestmentReturns.toLocaleString('en-IN')}**
-• **Net Realized Profit**: **+₹${totalInvestmentProfit.toLocaleString('en-IN')}** (+19.44% ROI)
-• **Loss Recorded**: **₹0**
+• **Net Realized Profit**: **${totalInvestmentProfit >= 0 ? '+' : ''}₹${totalInvestmentProfit.toLocaleString('en-IN')}** (${Number(roiPct) >= 0 ? '+' : ''}${roiPct}% ROI)
 
 *Note: In accordance with ODDHAUSE accounting standards, investment capital is segregated from client revenue, and realized profit is pooled directly into available company funds.*`;
 
         dataCard = {
-          title: 'Jio Platforms IPO Returns',
+          title: 'Investment Portfolio Returns',
           items: [
             { label: 'Invested Capital', value: `₹${totalInvestedAmount.toLocaleString('en-IN')}` },
             { label: 'Total Returns', value: `₹${totalInvestmentReturns.toLocaleString('en-IN')}` },
-            { label: 'Net Profit', value: `+₹${totalInvestmentProfit.toLocaleString('en-IN')} (+19.4%)` },
-            { label: 'Investor', value: 'Mohammed Nadeem A' }
+            { label: 'Net Profit', value: `${totalInvestmentProfit >= 0 ? '+' : ''}₹${totalInvestmentProfit.toLocaleString('en-IN')} (${roiPct}%)` },
           ]
         };
       }
@@ -336,9 +327,7 @@ ${expenseItems}
 • **Pending Deliverables**: ${pending.length}
 • **Completed Deliverables**: ${completed.length}
 
-${pendingList.length > 0 ? `**Currently In Progress / Pending**:\n${pendingList}` : 'All deliverables are currently completed!'}
-
-Deliverables for Radiant Herb Luxe are tracked independently until the **30 November 2026** milestone.`;
+${pendingList.length > 0 ? `**Currently In Progress / Pending**:\n${pendingList}` : 'All deliverables are currently completed!'}`;
 
         dataCard = {
           title: 'Deliverables Status',
@@ -478,11 +467,11 @@ ${activeTasks.slice(0, 5).map(t =>
 • **Payments Received**: **₹${totalPaymentsReceived.toLocaleString('en-IN')}** (UPI Verified)
 • **Liquid Cash Available**: **₹${totalAvailableCashAfterExpenses.toLocaleString('en-IN')}**
 • **Deducted Project Expenses**: **₹${totalActualExpenses.toLocaleString('en-IN')}**
-• **Outstanding Receivables**: **₹${totalOutstandingReceivables.toLocaleString('en-IN')}** (Radiant Herb Luxe balance)
-• **Active Client Workspaces**: ${clients.filter(c => c.status === 'Active').length} active (${clients.map(c => c.name).join(', ')})
+• **Outstanding Receivables**: **₹${totalOutstandingReceivables.toLocaleString('en-IN')}**
+• **Active Client Workspaces**: ${clients.filter(c => c.status === 'Active').length} active${clients.length > 0 ? ` (${clients.map(c => c.name).join(', ')})` : ''}
 • **Active Projects**: ${projects.length} in progress
 • **Deliverables**: ${deliverables.filter(d => d.status !== 'Completed').length} pending delivery
-• **Realized Investment Profit**: **₹${totalInvestmentProfit.toLocaleString('en-IN')}** (Jio Platforms IPO)`;
+• **Realized Investment Profit**: **₹${totalInvestmentProfit.toLocaleString('en-IN')}**`;
         }
 
         dataCard = {

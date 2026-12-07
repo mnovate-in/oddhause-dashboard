@@ -1002,7 +1002,7 @@ export const MeetingsView: React.FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Radiant Herb Luxe — Script & 4K Video Alignment"
+                  placeholder="e.g. Client Name — Project Alignment Call"
                   value={newMeetingForm.title}
                   onChange={(e) => setNewMeetingForm(prev => ({ ...prev, title: e.target.value }))}
                   className="w-full px-3 py-1.5 bg-[#F4F4F5] border border-[#E5E5E5] rounded text-xs focus:outline-none focus:border-[#171717]"

@@ -523,7 +523,7 @@ Status: Verified Official Copy
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Radiant Herb Luxe — Retainer Agreement 2026"
+                  placeholder="e.g. Client Name — Retainer Agreement"
                   value={addForm.title}
                   onChange={(e) => setAddForm(prev => ({ ...prev, title: e.target.value }))}
                   className="w-full px-2.5 py-1.5 bg-[#F4F4F5] border border-[#E5E5E5] rounded text-xs font-semibold focus:outline-none focus:border-[#171717]"
@@ -642,7 +642,7 @@ Status: Verified Official Copy
                 <label className="block font-medium text-[#737373] mb-1">Notes & Context</label>
                 <textarea
                   rows={2}
-                  placeholder="e.g. Countersigned on 1 Aug 2026. Covers 5 services ending 30 Nov 2026."
+                  placeholder="e.g. Countersigned agreement covering retainer scope."
                   value={addForm.notes}
                   onChange={(e) => setAddForm(prev => ({ ...prev, notes: e.target.value }))}
                   className="w-full px-2.5 py-1.5 bg-[#F4F4F5] border border-[#E5E5E5] rounded text-xs focus:outline-none focus:border-[#171717]"
