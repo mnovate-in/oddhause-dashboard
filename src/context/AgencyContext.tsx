@@ -341,6 +341,7 @@ interface AgencyContextType {
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   changePassword: (currentPass: string, newPass: string) => Promise<{ success: boolean; error?: string }>;
+  updateOwnProfile: (fullName: string, title: string) => Promise<{ success: boolean; error?: string }>;
   resetPasswordForEmail: (email: string) => Promise<{ success: boolean; error?: string }>;
   adminResetUserPassword: (email: string, tempPassword?: string, sendEmail?: boolean) => Promise<{ success: boolean; message?: string; error?: string }>;
   isAccountSettingsOpen: boolean;
@@ -917,6 +918,42 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return { success: true };
     } catch (err: any) {
       return { success: false, error: err.message || 'Error updating password' };
+    }
+  };
+
+  const updateOwnProfile = async (fullName: string, title: string) => {
+    try {
+      const res = await fetch('/api/auth/update-profile', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({ fullName, title }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success || !data.user) {
+        return { success: false, error: data.error || 'Failed to update profile.' };
+      }
+
+      const updated = mapProfile(data.user);
+      setCurrentUser(updated);
+      setUsers(prev => prev.map(u => u.id === updated.id ? updated : u));
+      setEmployees(prev => prev.map(e => e.id === updated.id ? updated : e));
+
+      logAuditEvent({
+        actionType: 'UPDATE',
+        module: 'Admin',
+        recordType: 'UserProfile',
+        recordId: updated.id,
+        recordName: updated.name,
+        description: `User "${updated.name}" updated their own profile details.`
+      });
+
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Network error updating profile.' };
     }
   };
 
@@ -3226,6 +3263,7 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         login,
         logout,
         changePassword,
+        updateOwnProfile,
         resetPasswordForEmail,
         adminResetUserPassword,
         isAccountSettingsOpen,

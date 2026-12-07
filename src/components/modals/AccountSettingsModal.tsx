@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   KeyRound, 
   Lock, 
@@ -23,7 +23,11 @@ interface AccountSettingsModalProps {
 }
 
 export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOpen, onClose }) => {
-  const { currentUser, changePassword, logout } = useAgency();
+  const { currentUser, changePassword, updateOwnProfile, logout } = useAgency();
+
+  const [fullName, setFullName] = useState(currentUser?.name || '');
+  const [jobTitle, setJobTitle] = useState(currentUser?.title || '');
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -34,7 +38,32 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
   const [isLoading, setIsLoading] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
+  useEffect(() => {
+    if (isOpen && currentUser) {
+      setFullName(currentUser.name || '');
+      setJobTitle(currentUser.title || '');
+      setFeedback(null);
+    }
+  }, [isOpen, currentUser]);
+
   if (!isOpen || !currentUser) return null;
+
+  const handleProfileSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFeedback(null);
+    if (!fullName.trim()) {
+      setFeedback({ type: 'error', message: 'Full name cannot be empty.' });
+      return;
+    }
+    setIsSavingProfile(true);
+    const res = await updateOwnProfile(fullName.trim(), jobTitle.trim());
+    setIsSavingProfile(false);
+    if (res.success) {
+      setFeedback({ type: 'success', message: 'Your profile details have been updated.' });
+    } else {
+      setFeedback({ type: 'error', message: res.error || 'Failed to update profile.' });
+    }
+  };
 
   // Password strength checks
   const hasMinLength = newPassword.length >= 8;
@@ -162,6 +191,51 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
               <div className="flex-1 font-medium leading-relaxed">{feedback.message}</div>
             </div>
           )}
+
+          {/* Edit Profile Details Section */}
+          <form onSubmit={handleProfileSubmit} className="space-y-3 border-t border-[#F4F4F5] pt-4">
+            <div>
+              <div className="text-xs font-bold text-[#171717] flex items-center gap-1.5">
+                <User size={14} className="text-[#171717]" />
+                <span>Personal Details</span>
+              </div>
+              <p className="text-[11px] text-[#737373] mt-0.5">
+                Update your display name and designation shown across the workspace.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="block text-[11px] font-medium text-[#171717]">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Your full name"
+                  className="w-full px-3 py-1.5 bg-[#FAFAFA] border border-[#E5E5E5] rounded text-xs text-[#171717] focus:outline-none focus:border-[#171717]"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-[11px] font-medium text-[#171717]">Designation / Title</label>
+                <input
+                  type="text"
+                  value={jobTitle}
+                  onChange={(e) => setJobTitle(e.target.value)}
+                  placeholder="e.g. Creative Lead"
+                  className="w-full px-3 py-1.5 bg-[#FAFAFA] border border-[#E5E5E5] rounded text-xs text-[#171717] focus:outline-none focus:border-[#171717]"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={isSavingProfile}
+                className="px-3.5 py-1.5 bg-[#171717] hover:bg-black text-white text-xs font-semibold rounded disabled:opacity-40 flex items-center gap-1.5 transition-colors"
+              >
+                {isSavingProfile ? 'Saving...' : 'Save Profile'}
+              </button>
+            </div>
+          </form>
 
           {/* Change Password Section */}
           <form onSubmit={handleSubmit} className="space-y-3.5 border-t border-[#F4F4F5] pt-4">

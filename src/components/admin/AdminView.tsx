@@ -403,15 +403,18 @@ export const AdminView: React.FC<AdminViewProps> = ({ initialSubTab = 'leadershi
                 Employee Management System
               </h3>
               <p className="text-[11px] text-[#737373] mt-0.5">
-                Invite team members, assign titles, and promote employees to Chair or reassign roles
+                Create team members, assign titles, and promote employees to Chair or reassign roles
               </p>
             </div>
             <button
-              onClick={() => setInviteModalOpen(true)}
+              onClick={() => {
+                setInviteError(null);
+                setInviteModalOpen(true);
+              }}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-[#171717] hover:bg-black text-white rounded text-xs font-medium transition-colors"
             >
               <UserPlus size={13} />
-              <span>Invite Employee</span>
+              <span>Create Employee</span>
             </button>
           </div>
 
@@ -422,8 +425,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ initialSubTab = 'leadershi
               </div>
               <div className="space-y-1">
                 <div className="font-semibold text-xs text-[#171717]">No Separate Employee Roster Yet</div>
-                <p className="text-[11px] text-[#737373] max-w-sm mx-auto">
-                  ODDHAUSE is currently run by founder and Chair leadership. Click &quot;Invite Employee&quot; above to add team members or contractors, or promote them to Chair anytime.
+                  <p className="text-[11px] text-[#737373] max-w-sm mx-auto">
+                  ODDHAUSE is currently run by founder and Chair leadership. Click &quot;Create Employee&quot; above to add team members or contractors, or promote them to Chair anytime.
                 </p>
               </div>
             </div>
@@ -717,12 +720,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ initialSubTab = 'leadershi
 
               <div>
                 <label className="text-[11px] font-semibold text-[#737373] uppercase">
-                  Initial Password <span className="font-normal text-[#A3A3A3]">(optional — min 8 chars)</span>
+                  Password <span className="font-normal text-[#A3A3A3]">(min 8 chars)</span>
                 </label>
                 <input
                   type="password"
+                  required
                   minLength={8}
-                  placeholder="Leave blank to send email invite"
+                  placeholder="Set login password (min 8 characters)"
                   value={inviteForm.temporaryPassword}
                   onChange={(e) => setInviteForm({ ...inviteForm, temporaryPassword: e.target.value })}
                   className="w-full mt-1 bg-[#F4F4F5] border border-[#E5E5E5] rounded p-2 text-xs text-[#171717] focus:outline-none focus:border-[#171717]"
@@ -745,14 +749,10 @@ export const AdminView: React.FC<AdminViewProps> = ({ initialSubTab = 'leadershi
                 </button>
                 <button
                   type="submit"
-                  disabled={inviteLoading}
+                  disabled={inviteLoading || inviteForm.temporaryPassword.length < 8}
                   className="px-3 py-1.5 bg-[#171717] text-white hover:bg-black rounded text-xs font-medium disabled:opacity-50"
                 >
-                  {inviteLoading
-                    ? 'Creating...'
-                    : inviteForm.temporaryPassword
-                    ? 'Create User'
-                    : 'Send Invite'}
+                  {inviteLoading ? 'Creating...' : 'Create User'}
                 </button>
               </div>
             </form>
