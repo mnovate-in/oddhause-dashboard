@@ -23,11 +23,17 @@ import {
   History,
   LogOut,
   KeyRound,
-  FileText
+  FileText,
+  X
 } from 'lucide-react';
 import { useAgency } from '@/context/AgencyContext';
 
-export const Sidebar: React.FC = () => {
+interface SidebarProps {
+  isMobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseMobile }) => {
   const { 
     activeTab, 
     setActiveTab, 
@@ -57,10 +63,11 @@ export const Sidebar: React.FC = () => {
     if (id !== 'clients') {
       setSelectedClientId(null);
     }
+    onCloseMobile?.();
   };
 
-  return (
-    <aside className="w-[205px] flex-shrink-0 bg-white border-r border-[#E5E5E5] flex flex-col h-screen select-none z-20">
+  const sidebarContent = (
+    <aside className="w-[240px] md:w-[205px] flex-shrink-0 bg-white border-r border-[#E5E5E5] flex flex-col h-[100dvh] md:h-screen select-none z-20">
       {/* Brand Header with Real Logo */}
       <div className="h-14 px-3 border-b border-[#E5E5E5] flex items-center justify-between gap-2">
         <div className="flex items-center min-w-0 flex-1 overflow-hidden py-1">
@@ -73,8 +80,20 @@ export const Sidebar: React.FC = () => {
             priority
           />
         </div>
-        <div className="px-1.5 py-0.5 text-[9px] font-mono font-medium bg-[#F4F4F5] text-[#525252] rounded border border-[#E5E5E5] flex-shrink-0">
-          {isAdmin ? 'ADMIN' : 'CHAIR'}
+        <div className="flex items-center gap-1.5 flex-shrink-0">
+          <div className="px-1.5 py-0.5 text-[9px] font-mono font-medium bg-[#F4F4F5] text-[#525252] rounded border border-[#E5E5E5]">
+            {isAdmin ? 'ADMIN' : isChair ? 'CHAIR' : 'STAFF'}
+          </div>
+          {onCloseMobile && (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              className="md:hidden p-1 text-[#737373] hover:text-[#171717] rounded hover:bg-[#F4F4F5]"
+              aria-label="Close navigation menu"
+            >
+              <X size={16} />
+            </button>
+          )}
         </div>
       </div>
 
@@ -444,5 +463,23 @@ export const Sidebar: React.FC = () => {
         )}
       </div>
     </aside>
+  );
+
+  return (
+    <>
+      {/* Desktop Sidebar (unchanged) */}
+      <div className="hidden md:flex flex-shrink-0">{sidebarContent}</div>
+
+      {/* Mobile Slide-Over Sidebar Drawer */}
+      {isMobileOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
+            onClick={onCloseMobile}
+          />
+          <div className="relative z-10 flex shadow-2xl">{sidebarContent}</div>
+        </div>
+      )}
+    </>
   );
 };

@@ -16,11 +16,16 @@ import {
   Calendar,
   PhoneCall,
   History,
-  X
+  X,
+  Menu
 } from 'lucide-react';
 import { useAgency } from '@/context/AgencyContext';
 
-export const TopBar: React.FC = () => {
+interface TopBarProps {
+  onOpenMobileMenu?: () => void;
+}
+
+export const TopBar: React.FC<TopBarProps> = ({ onOpenMobileMenu }) => {
   const { 
     activeTab, 
     setActiveTab, 
@@ -82,22 +87,33 @@ export const TopBar: React.FC = () => {
   };
 
   return (
-    <header className="h-14 bg-white border-b border-[#E5E5E5] px-5 flex items-center justify-between flex-shrink-0 z-10">
-      {/* Left: Breadcrumbs */}
-      <div className="flex items-center text-xs text-[#737373]">
-        <span className="text-[#171717] font-medium">{getBreadcrumb()}</span>
+    <header className="h-14 bg-white border-b border-[#E5E5E5] px-3 md:px-5 flex items-center justify-between gap-2 flex-shrink-0 z-10">
+      {/* Left: Mobile Menu Trigger + Breadcrumbs */}
+      <div className="flex items-center gap-2 min-w-0 text-xs text-[#737373]">
+        {onOpenMobileMenu && (
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            className="md:hidden p-1.5 -ml-1 text-[#171717] hover:bg-[#F4F4F5] rounded flex-shrink-0"
+            aria-label="Open navigation menu"
+          >
+            <Menu size={18} />
+          </button>
+        )}
+        <span className="text-[#171717] font-medium truncate">{getBreadcrumb()}</span>
       </div>
 
       {/* Right Utility Controls */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
         {/* Search Field & Shortcut */}
         <button
           onClick={() => setIsCommandPaletteOpen(true)}
-          className="flex items-center gap-2 px-3 py-1.5 bg-[#F4F4F5] hover:bg-[#EBEBEF] text-[#737373] hover:text-[#171717] rounded text-xs border border-[#E5E5E5] transition-colors w-52 md:w-64 justify-between"
+          className="flex items-center gap-2 px-2 sm:px-3 py-1.5 bg-[#F4F4F5] hover:bg-[#EBEBEF] text-[#737373] hover:text-[#171717] rounded text-xs border border-[#E5E5E5] transition-colors w-9 sm:w-52 md:w-64 justify-center sm:justify-between"
+          title="Search clients, projects, tasks..."
         >
           <div className="flex items-center gap-1.5">
             <Search size={13} className="text-[#A3A3A3]" />
-            <span className="text-[11px] text-[#A3A3A3]">Search clients, projects, tasks...</span>
+            <span className="hidden sm:inline text-[11px] text-[#A3A3A3]">Search clients, projects, tasks...</span>
           </div>
           <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9px] font-mono bg-white text-[#737373] border border-[#E5E5E5] rounded">
             Ctrl K
@@ -129,7 +145,7 @@ export const TopBar: React.FC = () => {
 
           {/* Notifications Dropdown Panel */}
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 bg-white border border-[#E5E5E5] shadow-lg rounded p-3 z-50 text-xs">
+            <div className="absolute right-0 mt-2 w-[calc(100vw-24px)] sm:w-80 bg-white border border-[#E5E5E5] shadow-lg rounded p-3 z-50 text-xs">
               <div className="flex items-center justify-between pb-2 border-b border-[#E5E5E5] mb-2">
                 <span className="font-semibold text-[#171717]">Operational Updates</span>
                 <span className="text-[10px] bg-[#F4F4F5] px-1.5 py-0.5 rounded text-[#737373]">
@@ -172,10 +188,10 @@ export const TopBar: React.FC = () => {
         <div className="relative">
           <button
             onClick={() => setIsQuickMenuOpen(!isQuickMenuOpen)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#171717] hover:bg-black text-white text-xs font-medium rounded transition-colors shadow-sm"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-[#171717] hover:bg-black text-white text-xs font-medium rounded transition-colors shadow-sm"
           >
             <Plus size={13} />
-            <span>Create</span>
+            <span className="hidden sm:inline">Create</span>
           </button>
 
           {isQuickMenuOpen && (

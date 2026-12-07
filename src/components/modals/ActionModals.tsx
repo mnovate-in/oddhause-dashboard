@@ -281,7 +281,7 @@ export const ActionModals: React.FC = () => {
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-md border border-[#E5E5E5] shadow-2xl w-full max-w-md p-5 space-y-4">
+      <div className="bg-white rounded-md border border-[#E5E5E5] shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4">
         {/* Header */}
         <div className="flex items-center justify-between pb-2 border-b border-[#F4F4F5]">
           <h3 className="font-bold text-xs uppercase tracking-wider text-[#171717]">

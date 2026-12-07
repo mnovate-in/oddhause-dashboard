@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import { Loader2 } from 'lucide-react';
 import oddhauseLogo from '@/lib/OddHause_WhiteBg-removebg-preview.png';
@@ -35,6 +35,8 @@ export default function HomePage() {
     isAccountSettingsOpen, 
     setIsAccountSettingsOpen 
   } = useAgency();
+
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   // 1. Session verification loading screen
   if (isLoadingAuth) {
@@ -110,17 +112,20 @@ export default function HomePage() {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#F4F4F5]">
-      {/* Fixed Left Navigation Sidebar */}
-      <Sidebar />
+    <div className="flex h-[100dvh] w-full overflow-hidden bg-[#F4F4F5]">
+      {/* Fixed Left Navigation Sidebar (Desktop) & Slide-Over Drawer (Mobile) */}
+      <Sidebar
+        isMobileOpen={isMobileSidebarOpen}
+        onCloseMobile={() => setIsMobileSidebarOpen(false)}
+      />
 
       {/* Main Content Surface */}
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 h-[100dvh] overflow-hidden">
         {/* Compact Top Navigation Bar */}
-        <TopBar />
+        <TopBar onOpenMobileMenu={() => setIsMobileSidebarOpen(true)} />
 
         {/* Analytical Workspace Area */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-5 bg-[#F4F4F5]">
+        <main className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-5 bg-[#F4F4F5]">
           <div className="max-w-[1600px] mx-auto">
             {renderActiveView()}
           </div>
