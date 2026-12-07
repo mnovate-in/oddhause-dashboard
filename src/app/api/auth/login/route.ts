@@ -1,0 +1,89 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getSupabaseClient, getSupabaseAdminClient, isSupabaseConfigured } from '@/lib/supabase';
+
+export async function POST(req: NextRequest) {
+  try {
+    if (!isSupabaseConfigured()) {
+      return NextResponse.json(
+        { error: 'Authentication service is not configured. Please set Supabase environment variables.' },
+        { status: 503 }
+      );
+    }
+
+    const body = await req.json();
+    const { email, password } = body;
+
+    if (!email || !password) {
+      return NextResponse.json(
+        { error: 'Email and password are required.' },
+        { status: 400 }
+      );
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const supabase = getSupabaseClient();
+    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+      email: normalizedEmail,
+      password,
+    });
+
+    if (authError || !authData.user || !authData.session) {
+      return NextResponse.json(
+        { error: authError?.message || 'Invalid email or password.' },
+        { status: 401 }
+      );
+    }
+
+    const adminClient = getSupabaseAdminClient();
+    const { data: profileById } = await adminClient
+      .from('profiles')
+      .select('*')
+      .eq('id', authData.user.id)
+      .maybeSingle();
+
+    const profile =
+      profileById ||
+      (
+        await adminClient
+          .from('profiles')
+          .select('*')
+          .eq('email', normalizedEmail)
+          .maybeSingle()
+      ).data;
+
+    if (!profile) {
+      return NextResponse.json(
+        { error: 'Account profile not found. Please contact your Super Admin.' },
+        { status: 403 }
+      );
+    }
+
+    if (profile.status === 'Deactivated') {
+      return NextResponse.json(
+        { error: 'Your account has been deactivated. Please contact Super Admin.' },
+        { status: 403 }
+      );
+    }
+
+    const userName = profile.full_name || authData.user.user_metadata?.full_name || normalizedEmail.split('@')[0];
+
+    return NextResponse.json({
+      success: true,
+      session: authData.session,
+      user: {
+        id: authData.user.id,
+        email: normalizedEmail,
+        name: userName,
+        role: profile.role,
+        title: profile.title || 'Team Member',
+        status: profile.status,
+        avatar: userName.substring(0, 1).toUpperCase(),
+      },
+    });
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err.message || 'An unexpected error occurred during authentication.' },
+      { status: 500 }
+    );
+  }
+}
