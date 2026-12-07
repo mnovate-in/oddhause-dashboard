@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { 
   Client, 
   Project, 
@@ -525,7 +525,7 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [investments, setInvestments] = useState<InvestmentRecord[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [meetingNotifications, setMeetingNotifications] = useState<MeetingNotification[]>([]);
-  const [operationalUpdates, setOperationalUpdates] = useState<OperationalUpdate[]>([]);
+  const [dismissedUpdateIds, setDismissedUpdateIds] = useState<string[]>([]);
   const [backups, setBackups] = useState<SystemBackup[]>([]);
 
   // Cold Calls & Audit Logs
@@ -2018,10 +2018,101 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     persistState({ investments: remaining, recycleBin: updatedBin });
   };
 
+  const operationalUpdates = useMemo<OperationalUpdate[]>(() => {
+    const items: OperationalUpdate[] = [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // 1. Overdue or upcoming project deadlines (within 7 days)
+    projects.forEach((p) => {
+      if (p.status === 'Completed' || !p.deadline) return;
+      const due = new Date(p.deadline);
+      if (isNaN(due.getTime())) return;
+      const diffDays = Math.ceil((due.getTime() - today.getTime()) / 86400000);
+      if (diffDays <= 7) {
+        items.push({
+          id: `op-proj-${p.id}`,
+          type: 'Deadline',
+          title: diffDays < 0 ? `Overdue Project: ${p.title}` : `Upcoming Deadline: ${p.title}`,
+          description:
+            diffDays < 0
+              ? `Deadline passed ${Math.abs(diffDays)} day(s) ago (${p.deadline}). Current progress: ${p.progress}%.`
+              : diffDays === 0
+              ? `Due today (${p.deadline}). Current status: ${p.status} (${p.progress}%).`
+              : `Due in ${diffDays} day(s) (${p.deadline}). Status: ${p.status} (${p.progress}%).`,
+          entityName: p.clientName || p.title,
+          timestamp: p.deadline,
+          severity: diffDays < 0 ? 'danger' : 'warning',
+        });
+      }
+    });
+
+    // 2. Blocked or high/urgent priority tasks
+    tasks.forEach((t) => {
+      if (t.status === 'Completed') return;
+      if (t.status === 'Blocked' || t.priority === 'Urgent' || t.priority === 'High') {
+        items.push({
+          id: `op-task-${t.id}`,
+          type: 'Task',
+          title: t.status === 'Blocked' ? `Blocked Task: ${t.title}` : `${t.priority} Priority Task: ${t.title}`,
+          description: `Assigned to ${t.assignee || 'Unassigned'} • Due ${t.dueDate || 'TBD'} • Status: ${t.status}.`,
+          entityName: t.clientName || t.projectTitle || 'Team Task',
+          timestamp: t.dueDate || 'Active',
+          severity: t.status === 'Blocked' ? 'danger' : 'warning',
+        });
+      }
+    });
+
+    // 3. Deliverables in review or needing changes
+    deliverables.forEach((d) => {
+      if (d.status === 'Client Review' || d.status === 'Internal Review' || d.status === 'Changes Requested') {
+        items.push({
+          id: `op-deliv-${d.id}`,
+          type: 'Approval',
+          title: `${d.status}: ${d.title}`,
+          description: `${d.format} (${d.version}) assigned to ${d.assignee} • Due ${d.dueDate}.`,
+          entityName: d.clientName || d.projectTitle,
+          timestamp: d.dueDate,
+          severity: d.status === 'Changes Requested' ? 'warning' : 'info',
+        });
+      }
+    });
+
+    // 4. Clients with outstanding balances
+    clients.forEach((c) => {
+      if (c.outstandingBalance > 0) {
+        items.push({
+          id: `op-client-${c.id}`,
+          type: 'Client',
+          title: `Pending Receivable: ${c.name}`,
+          description: `₹${c.outstandingBalance.toLocaleString('en-IN')} balance remaining out of ₹${c.contractValue.toLocaleString('en-IN')} contract.`,
+          entityName: c.name,
+          timestamp: c.paymentStatus || 'Pending',
+          severity: 'warning',
+        });
+      }
+    });
+
+    // 5. Scheduled upcoming meetings
+    meetings.forEach((m) => {
+      if (m.status === 'Scheduled' || m.status === 'In Progress') {
+        items.push({
+          id: `op-meet-${m.id}`,
+          type: 'Project',
+          title: `Scheduled Meeting: ${m.title}`,
+          description: `${m.meetingDate} at ${m.scheduledStartTime} via ${m.platform} (Organizer: ${m.organizer}).`,
+          entityName: m.clientName || m.companyName || 'Team',
+          timestamp: m.meetingDate,
+          severity: 'info',
+        });
+      }
+    });
+
+    return items.filter((item) => !dismissedUpdateIds.includes(item.id));
+  }, [projects, tasks, deliverables, clients, meetings, dismissedUpdateIds]);
+
   const dismissOperationalUpdate = (id: string) => {
-    const updated = operationalUpdates.filter(u => u.id !== id);
-    setOperationalUpdates(updated);
-    persistState({ operationalUpdates: updated });
+    setDismissedUpdateIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
   };
 
   // =============================================================================
@@ -3234,7 +3325,7 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setColdCallConfig(DEFAULT_COLD_CALL_CONFIG);
     setAuditLogs([]);
     setDocuments([]);
-    setOperationalUpdates([]);
+    setDismissedUpdateIds([]);
     setBackups([]);
     localStorage.removeItem(STORAGE_KEY);
   };
