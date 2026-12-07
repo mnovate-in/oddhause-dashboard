@@ -60,7 +60,7 @@ export const TeamTasksView: React.FC = () => {
             Team Operations & Priority Task Board
           </h2>
           <p className="text-xs text-[#737373] mt-0.5">
-            Pending deliverable tracking, V Beyond poster delivery, and Radiant Herb Luxe milestones
+            Pending deliverable tracking, team assignments, and project milestones
           </p>
         </div>
         <div className="flex items-center gap-2">

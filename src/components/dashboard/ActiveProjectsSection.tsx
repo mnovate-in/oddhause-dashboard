@@ -17,12 +17,10 @@ export const ActiveProjectsSection: React.FC = () => {
   const { projects, setActiveTab, setActiveModal, setSelectedClientId } = useAgency();
   const [filter, setFilter] = useState<string>('All Clients');
 
+  const clientNames = Array.from(new Set(projects.map(p => p.clientName).filter(Boolean)));
   const filterOptions = [
     'All Clients',
-    'Radiant Herb Luxe',
-    'V Beyond Services',
-    'Kathai Media',
-    'The Growth Secret Media',
+    ...clientNames,
     'In Production',
     'Completed'
   ];
@@ -104,8 +102,6 @@ export const ActiveProjectsSection: React.FC = () => {
             ) : (
               filteredProjects.map((proj) => {
                 const statusStyle = getStatusColor(proj.status);
-                const isRHL = proj.clientName.includes('Radiant Herb Luxe');
-                const isVB = proj.clientName.includes('V Beyond');
 
                 return (
                   <tr key={proj.id} className="hover:bg-[#FAFAFA] transition-colors group">
@@ -120,12 +116,6 @@ export const ActiveProjectsSection: React.FC = () => {
                       <div className="text-[11px] text-[#737373] mt-0.5">
                         {proj.serviceCategory} • {proj.deliverablesCount} deliverables
                       </div>
-                      {isVB && (
-                        <span className="inline-flex items-center gap-1 text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200 mt-1 font-medium">
-                          <AlertCircle size={10} />
-                          Poster Designing remains pending
-                        </span>
-                      )}
                     </td>
 
                     {/* Client Name */}
@@ -148,14 +138,11 @@ export const ActiveProjectsSection: React.FC = () => {
                     {/* Deadline */}
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       <div className="flex items-center gap-1.5 font-medium text-[#171717] text-[11px] tabular-nums">
-                        <Calendar size={11} className={isRHL ? 'text-[#DC2626]' : 'text-[#A3A3A3]'} />
-                        <span className={isRHL ? 'text-[#DC2626] font-bold' : ''}>
+                        <Calendar size={11} className="text-[#A3A3A3]" />
+                        <span>
                           {formatDate(proj.deadline)}
                         </span>
                       </div>
-                      {isRHL && (
-                        <div className="text-[9px] text-[#DC2626] font-medium">Project End Date</div>
-                      )}
                     </td>
 
                     {/* Progress Bar */}

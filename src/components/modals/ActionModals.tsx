@@ -58,7 +58,7 @@ export const ActionModals: React.FC = () => {
 
   // State for Transaction Form (Income & Ledger Record)
   const [txnForm, setTxnForm] = useState({
-    clientOrVendor: clients[0]?.name || 'Kathai Media',
+    clientOrVendor: clients[0]?.name || '',
     paidBy: 'Mohammed Nadeem A',
     serviceProvided: 'Video Editing, Post-Production Retainer',
     description: 'Video Editing & Creative Service Settlement',

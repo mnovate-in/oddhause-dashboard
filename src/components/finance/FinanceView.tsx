@@ -31,6 +31,7 @@ interface FinanceViewProps {
 
 export const FinanceView: React.FC<FinanceViewProps> = ({ initialSubTab = 'overview' }) => {
   const { 
+    clients,
     invoices, 
     updateInvoiceStatus, 
     deleteInvoice,
@@ -216,12 +217,12 @@ export const FinanceView: React.FC<FinanceViewProps> = ({ initialSubTab = 'overv
             <div className="bg-white border border-[#E5E5E5] rounded p-4">
               <span className="text-[10px] font-semibold text-[#737373] uppercase tracking-wider">Client Contract Value</span>
               <div className="text-2xl font-bold text-[#171717] tabular-nums mt-1">{formatCurrency(totalClientContractValue)}</div>
-              <div className="text-[11px] text-[#737373] mt-1">Radiant Herb Luxe & V Beyond</div>
+              <div className="text-[11px] text-[#737373] mt-1">Across {clients.length} active client{clients.length === 1 ? '' : 's'}</div>
             </div>
             <div className="bg-white border border-[#E5E5E5] rounded p-4">
               <span className="text-[10px] font-semibold text-[#737373] uppercase tracking-wider">Outstanding Receivable</span>
               <div className="text-2xl font-bold text-[#DC2626] tabular-nums mt-1">{formatCurrency(totalOutstandingReceivables)}</div>
-              <div className="text-[11px] text-[#737373] mt-1">Radiant Herb Luxe balance (30 Nov)</div>
+              <div className="text-[11px] text-[#737373] mt-1">{totalOutstandingReceivables > 0 ? 'Pending client receivables' : 'All balances settled'}</div>
             </div>
           </div>
 

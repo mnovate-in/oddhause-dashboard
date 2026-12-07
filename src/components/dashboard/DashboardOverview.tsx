@@ -30,6 +30,9 @@ export const DashboardOverview: React.FC = () => {
     deliverables, 
     tasks,
     meetings,
+    expenses,
+    transactions,
+    investments,
     timeRange, 
     setTimeRange,
     isAdmin,
@@ -53,6 +56,12 @@ export const DashboardOverview: React.FC = () => {
   const pendingDeliverables = deliverables.filter(d => d.status !== 'Completed');
   const activeTasksCount = tasks.filter(t => t.status !== 'Completed').length;
   const upcomingMeetingsCount = meetings.filter(m => m.status === 'Scheduled' || m.status === 'In Progress').length;
+
+  const clientsWithBalance = clients.filter(c => c.outstandingBalance > 0).length;
+  const incomeTxnCount = transactions.filter(t => t.type === 'Income').length;
+  const investmentRoiPct = totalInvestedAmount > 0
+    ? ((totalInvestmentProfit / totalInvestedAmount) * 100).toFixed(1)
+    : '0.0';
 
   return (
     <div className="space-y-4">
@@ -86,7 +95,7 @@ export const DashboardOverview: React.FC = () => {
             <KPICard
               label="Total Amount Generated (Company Revenue)"
               value={formatCurrency(totalCompanyRevenueGenerated)}
-              subValue={`₹${totalPaymentsReceived.toLocaleString('en-IN')} client + ₹${totalInvestmentProfit.toLocaleString('en-IN')} IPO profit`}
+              subValue={`₹${totalPaymentsReceived.toLocaleString('en-IN')} client + ₹${totalInvestmentProfit.toLocaleString('en-IN')} investment profit`}
               change="Realized Receipts"
               trend="up"
               meta="All revenue streams combined"
@@ -104,7 +113,7 @@ export const DashboardOverview: React.FC = () => {
             <KPICard
               label="Total Client Contract Value"
               value={formatCurrency(totalClientContractValue)}
-              subValue="Radiant Herb Luxe & V Beyond"
+              subValue={`${clients.length} client account${clients.length === 1 ? '' : 's'}`}
               change="Master Contracts"
               trend="neutral"
               meta="Confirmed commercial scope"
@@ -113,8 +122,8 @@ export const DashboardOverview: React.FC = () => {
             <KPICard
               label="Outstanding Receivables"
               value={formatCurrency(totalOutstandingReceivables)}
-              subValue="Radiant Herb Luxe balance"
-              change="Due 30 Nov 2026"
+              subValue={clientsWithBalance > 0 ? `Across ${clientsWithBalance} client${clientsWithBalance === 1 ? '' : 's'}` : 'All balances settled'}
+              change={totalOutstandingReceivables > 0 ? 'Pending Collection' : 'Settled'}
               trend={totalOutstandingReceivables > 0 ? 'down' : 'neutral'}
               meta="Scheduled for collection"
               icon={<AlertCircle size={15} />}
@@ -132,7 +141,7 @@ export const DashboardOverview: React.FC = () => {
                   {formatCurrency(totalPaymentsReceived)}
                 </div>
                 <div className="text-[11px] text-[#737373] mt-0.5">
-                  100% UPI verified collections
+                  {incomeTxnCount} verified income transaction{incomeTxnCount === 1 ? '' : 's'}
                 </div>
               </div>
               <div className="w-9 h-9 rounded bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
@@ -149,7 +158,7 @@ export const DashboardOverview: React.FC = () => {
                   -{formatCurrency(totalActualExpenses)}
                 </div>
                 <div className="text-[11px] text-[#737373] mt-0.5">
-                  V Beyond hosting & backend support
+                  {expenses.length} recorded expense{expenses.length === 1 ? '' : 's'}
                 </div>
               </div>
               <div className="w-9 h-9 rounded bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700">
@@ -164,11 +173,11 @@ export const DashboardOverview: React.FC = () => {
                     Investment Profit (Added to Revenue)
                   </span>
                   <span className="text-[9px] bg-purple-50 text-purple-700 border border-purple-200 px-1.5 py-0.2 rounded font-medium">
-                    Jio IPO
+                    {investments.length} record{investments.length === 1 ? '' : 's'}
                   </span>
                 </div>
                 <div className="text-xl font-bold text-[#171717] tabular-nums mt-0.5">
-                  +{formatCurrency(totalInvestmentProfit)} <span className="text-xs font-medium text-[#15803D]">(+19.4%)</span>
+                  {totalInvestmentProfit >= 0 ? '+' : ''}{formatCurrency(totalInvestmentProfit)} <span className="text-xs font-medium text-[#15803D]">({Number(investmentRoiPct) >= 0 ? '+' : ''}{investmentRoiPct}%)</span>
                 </div>
                 <div className="text-[11px] text-[#737373] mt-0.5">
                   Invested: {formatCurrency(totalInvestedAmount)} • Returned: {formatCurrency(totalInvestmentReturns)}

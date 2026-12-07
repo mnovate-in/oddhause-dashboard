@@ -20,13 +20,10 @@ CREATE TABLE IF NOT EXISTS public.profiles (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Seed Founder and Chair Accounts
+-- Seed Super Admin Account (additional users are provisioned by Super Admin)
 INSERT INTO public.profiles (email, full_name, role, title, status)
 VALUES 
-    ('admin@oddhause.com', 'Mohammed Nadeem A', 'ADMIN', 'Founder & Admin', 'Active'),
-    ('mdnadeem2079@gmail.com', 'Mohammed Nadeem A', 'CHAIR', 'Founder & Chair Member', 'Active'),
-    ('fayaz@oddhause.com', 'Mohammed Fayaz S', 'CHAIR', 'Chair Member', 'Active'),
-    ('Guru@oddhause.com', 'Guru Prasath R', 'CHAIR', 'Chair Member', 'Active')
+    ('admin@oddhause.com', 'Mohammed Nadeem A', 'ADMIN', 'Founder & Admin', 'Active')
 ON CONFLICT (email) DO UPDATE SET 
     role = EXCLUDED.role,
     title = EXCLUDED.title,

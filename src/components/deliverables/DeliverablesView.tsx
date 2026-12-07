@@ -121,7 +121,7 @@ export const DeliverablesView: React.FC = () => {
             Creative Deliverables & Independent Service Tracking
           </h2>
           <p className="text-xs text-[#737373] mt-0.5">
-            Individual service tracking across Radiant Herb Luxe, V Beyond poster, and Kathai videos (Full CRUD for Admin & Chair)
+            Individual service tracking across all client deliverables (Full CRUD for Admin & Chair)
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -159,9 +159,9 @@ export const DeliverablesView: React.FC = () => {
             className="bg-[#F4F4F5] border border-[#E5E5E5] rounded px-2 py-1 text-xs text-[#171717] focus:outline-none"
           >
             <option value="All">All Clients ({deliverables.length})</option>
-            <option value="Radiant Herb Luxe">Radiant Herb Luxe</option>
-            <option value="V Beyond Services">V Beyond Services</option>
-            <option value="Kathai Media">Kathai Media</option>
+            {Array.from(new Set(deliverables.map(d => d.clientName).filter(Boolean))).map(name => (
+              <option key={name} value={name}>{name}</option>
+            ))}
           </select>
         </div>
       </div>

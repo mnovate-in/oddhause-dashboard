@@ -125,11 +125,29 @@ export const RevenueBreakdownPanel: React.FC = () => {
             </div>
           </div>
           <div className="text-right">
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700">
-              <AlertCircle size={12} />
-              Radiant Herb Luxe
-            </span>
-            <div className="text-[10px] text-[#737373] mt-0.5">Balance due 30 Nov 2026</div>
+            {(() => {
+              const dueClients = clients.filter(c => c.outstandingBalance > 0);
+              if (dueClients.length === 0) {
+                return (
+                  <>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#15803D]">
+                      <CheckCircle size={12} />
+                      All Settled
+                    </span>
+                    <div className="text-[10px] text-[#737373] mt-0.5">No pending balances</div>
+                  </>
+                );
+              }
+              return (
+                <>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700">
+                    <AlertCircle size={12} />
+                    {dueClients.length === 1 ? dueClients[0].name : `${dueClients.length} Clients`}
+                  </span>
+                  <div className="text-[10px] text-[#737373] mt-0.5">Pending receivable</div>
+                </>
+              );
+            })()}
           </div>
         </div>
 
