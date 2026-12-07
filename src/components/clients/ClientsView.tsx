@@ -133,9 +133,6 @@ export const ClientsView: React.FC = () => {
         {filteredClients.map((client) => {
           const clientProjects = projects.filter(p => p.clientId === client.id);
           const clientDeliverables = deliverables.filter(d => d.clientId === client.id);
-          const isRHL = client.name.includes('Radiant Herb Luxe');
-          const isVB = client.name.includes('V Beyond');
-          const isKM = client.name.includes('Kathai');
 
           return (
             <div 
@@ -218,41 +215,6 @@ export const ClientsView: React.FC = () => {
                     </div>
                   </div>
                 </div>
-
-                {/* Key Status Highlights */}
-                {isRHL && (
-                  <div className="p-2 bg-amber-50/70 border border-amber-200 rounded text-[11px] text-amber-900 space-y-1 mb-2.5">
-                    <div className="font-semibold flex items-center gap-1">
-                      <Calendar size={12} className="text-[#DC2626]" />
-                      <span>Project Deadline: 30 November 2026</span>
-                    </div>
-                    <div>• Active services: Video Editing, Script Writing, Social Media, Posters, Web Redesign.</div>
-                    <div>• Balance ₹5,000 due upon delivery. Logo outsourced to RHL for ₹500.</div>
-                  </div>
-                )}
-
-                {isVB && (
-                  <div className="p-2 bg-emerald-50/70 border border-emerald-200 rounded text-[11px] text-emerald-900 space-y-1 mb-2.5">
-                    <div className="font-semibold flex items-center gap-1">
-                      <CheckCircle size={12} className="text-emerald-700" />
-                      <span>Website, Backend, Hosting & Social Media Setup Completed</span>
-                    </div>
-                    <div className="text-amber-800 font-medium">
-                      • <b>Poster Designing</b> remains a pending deliverable in production.
-                    </div>
-                    <div className="text-[#525252]">
-                      • Total Amount After Expenses: ₹2,390 (₹4,610 hosting & backend deducted).
-                    </div>
-                  </div>
-                )}
-
-                {isKM && (
-                  <div className="p-2 bg-[#F4F4F5] border border-[#E5E5E5] rounded text-[11px] text-[#525252] space-y-0.5 mb-2.5">
-                    <div className="font-semibold text-[#171717]">Per-Video Billing Model (5 Completed Videos)</div>
-                    <div>• Video 1 (₹200), Video 2 (₹400), Video 3 (₹200), Video 4 (₹200), Video 5 (₹400).</div>
-                    <div>• 100% payments settled via UPI (₹1,400 total).</div>
-                  </div>
-                )}
 
                 {/* Account Details */}
                 <div className="space-y-1 text-xs text-[#525252] pt-1">

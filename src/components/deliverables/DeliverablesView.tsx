@@ -170,15 +170,11 @@ export const DeliverablesView: React.FC = () => {
       <div className="bg-white border border-[#E5E5E5] rounded divide-y divide-[#F4F4F5] overflow-hidden">
         {filtered.map(d => {
           const statusStyle = getStatusColor(d.status);
-          const isVBPoster = d.clientId === 'client-2' && d.serviceType === 'Poster Designing';
-          const isRHL = d.clientId === 'client-1';
 
           return (
             <div 
               key={d.id} 
-              className={`p-4 hover:bg-[#FAFAFA] transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4 ${
-                isVBPoster ? 'bg-amber-50/40 border-l-4 border-l-amber-500' : ''
-              }`}
+              className="p-4 hover:bg-[#FAFAFA] transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
             >
               <div className="flex items-start gap-3">
                 <div className="p-2 bg-[#F4F4F5] rounded border border-[#E5E5E5] flex-shrink-0 mt-0.5">
@@ -194,11 +190,6 @@ export const DeliverablesView: React.FC = () => {
                       <span className={`w-1.5 h-1.5 rounded-full ${statusStyle.dot}`} />
                       {d.status}
                     </span>
-                    {isVBPoster && (
-                      <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.2 rounded">
-                        Active Pending Deliverable
-                      </span>
-                    )}
                   </div>
                   <div className="text-[11px] text-[#737373] mt-1 flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-[#171717]">{d.clientName}</span>
@@ -213,11 +204,6 @@ export const DeliverablesView: React.FC = () => {
                       </>
                     )}
                   </div>
-                  {isRHL && (
-                    <div className="text-[10px] text-[#DC2626] mt-1 font-medium">
-                      Project End Date: 30 November 2026 (Active In-Progress Service)
-                    </div>
-                  )}
                   {d.notes && (
                     <div className="text-[11px] text-[#525252] mt-1.5 bg-[#F4F4F5] p-2 rounded border border-[#E5E5E5] flex items-start gap-1.5">
                       <MessageSquare size={12} className="text-[#737373] flex-shrink-0 mt-0.5" />

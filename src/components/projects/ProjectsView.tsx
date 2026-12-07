@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useAgency } from '@/context/AgencyContext';
 import { formatCurrency, formatDate, getStatusColor } from '@/lib/utils';
-import { Project, ProjectStatus } from '@/types';
+import { Project, ProjectStatus, PriorityType } from '@/types';
 
 export const ProjectsView: React.FC = () => {
   const { 
@@ -153,9 +153,6 @@ export const ProjectsView: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {filteredProjects.map((proj) => {
           const statusStyle = getStatusColor(proj.status);
-          const isRHL = proj.clientName.includes('Radiant Herb Luxe');
-          const isVB = proj.clientName.includes('V Beyond');
-          const isKM = proj.clientName.includes('Kathai');
 
           return (
             <div 
@@ -189,30 +186,6 @@ export const ProjectsView: React.FC = () => {
                 <p className="text-[11px] text-[#525252] mb-3 leading-relaxed">
                   {proj.description}
                 </p>
-
-                {/* Specific Callout Banners */}
-                {isRHL && (
-                  <div className="mb-3 p-2 bg-amber-50 border border-amber-200 rounded text-[11px] text-amber-900 space-y-0.5">
-                    <div className="font-semibold flex items-center gap-1">
-                      <Calendar size={12} className="text-[#DC2626]" />
-                      <span>Project Deadline: 30 November 2026</span>
-                    </div>
-                    <div>• 5 independent services tracked. Balance ₹5,000 due upon final delivery.</div>
-                  </div>
-                )}
-
-                {isVB && (
-                  <div className="mb-3 p-2 bg-emerald-50 border border-emerald-200 rounded text-[11px] text-emerald-900 space-y-0.5">
-                    <div className="font-semibold">Website, Backend & Hosting Complete (₹7,000 Paid)</div>
-                    <div className="text-amber-800 font-semibold">• Poster Designing remains pending deliverable.</div>
-                  </div>
-                )}
-
-                {isKM && (
-                  <div className="mb-3 p-2 bg-[#F4F4F5] border border-[#E5E5E5] rounded text-[11px] text-[#525252]">
-                    <b>5 Completed Videos:</b> 100% fulfilled and paid in full (₹1,400 via UPI).
-                  </div>
-                )}
 
                 {/* Progress Bar */}
                 <div className="space-y-1 mb-3">
@@ -254,8 +227,8 @@ export const ProjectsView: React.FC = () => {
               {/* Card Footer */}
               <div className="pt-2.5 border-t border-[#F4F4F5] flex items-center justify-between text-xs">
                 <div className="flex items-center gap-1 text-[11px] text-[#737373]">
-                  <Calendar size={11} className={isRHL ? 'text-[#DC2626]' : 'text-[#A3A3A3]'} />
-                  <span className={isRHL ? 'font-bold text-[#DC2626]' : ''}>
+                  <Calendar size={11} className="text-[#A3A3A3]" />
+                  <span>
                     Deadline: {formatDate(proj.deadline)}
                   </span>
                 </div>
@@ -398,12 +371,63 @@ export const ProjectsView: React.FC = () => {
                 </div>
               </div>
 
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-[#737373] uppercase">Priority</label>
+                  <select
+                    value={editingProject.priority}
+                    onChange={(e) => setEditingProject({ ...editingProject, priority: e.target.value as PriorityType })}
+                    className="w-full mt-1 bg-[#F4F4F5] border border-[#E5E5E5] rounded p-2 text-xs text-[#171717] focus:outline-none focus:border-[#171717]"
+                  >
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                    <option value="Urgent">Urgent</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-[#737373] uppercase">Assigned Members (comma-separated)</label>
+                  <input
+                    type="text"
+                    value={(editingProject.assignedMembers || []).join(', ')}
+                    onChange={(e) => setEditingProject({
+                      ...editingProject,
+                      assignedMembers: e.target.value.split(',').map(s => s.trim()).filter(Boolean)
+                    })}
+                    placeholder="e.g. Alex, Sam"
+                    className="w-full mt-1 bg-[#F4F4F5] border border-[#E5E5E5] rounded p-2 text-xs text-[#171717] focus:outline-none focus:border-[#171717]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-[#737373] uppercase">Start Date</label>
+                  <input
+                    type="date"
+                    value={editingProject.startDate}
+                    onChange={(e) => setEditingProject({ ...editingProject, startDate: e.target.value })}
+                    className="w-full mt-1 bg-[#F4F4F5] border border-[#E5E5E5] rounded p-2 text-xs text-[#171717] focus:outline-none focus:border-[#171717]"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-[#737373] uppercase">Deadline</label>
+                  <input
+                    type="date"
+                    value={editingProject.deadline}
+                    onChange={(e) => setEditingProject({ ...editingProject, deadline: e.target.value })}
+                    className="w-full mt-1 bg-[#F4F4F5] border border-[#E5E5E5] rounded p-2 text-xs text-[#171717] focus:outline-none focus:border-[#171717]"
+                  />
+                </div>
+              </div>
+
               <div>
-                <label className="text-[11px] font-semibold text-[#737373] uppercase">Deadline</label>
-                <input
-                  type="date"
-                  value={editingProject.deadline}
-                  onChange={(e) => setEditingProject({ ...editingProject, deadline: e.target.value })}
+                <label className="text-[11px] font-semibold text-[#737373] uppercase">Description</label>
+                <textarea
+                  rows={2}
+                  value={editingProject.description || ''}
+                  onChange={(e) => setEditingProject({ ...editingProject, description: e.target.value })}
+                  placeholder="Project scope and deliverables..."
                   className="w-full mt-1 bg-[#F4F4F5] border border-[#E5E5E5] rounded p-2 text-xs text-[#171717] focus:outline-none focus:border-[#171717]"
                 />
               </div>

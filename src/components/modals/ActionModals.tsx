@@ -20,13 +20,15 @@ export const ActionModals: React.FC = () => {
     addExpense 
   } = useAgency();
 
+  const todayStr = new Date().toISOString().split('T')[0];
+
   // State for Project Form
   const [projectForm, setProjectForm] = useState({
     title: '',
     clientId: clients[0]?.id || '',
     serviceCategory: 'Creative Management & Production',
     contractValue: 10000,
-    deadline: '2026-11-30',
+    deadline: todayStr,
     description: '',
     priority: 'Medium' as PriorityType,
     status: 'In Production' as ProjectStatus
@@ -40,17 +42,17 @@ export const ActionModals: React.FC = () => {
     format: 'Poster' as Deliverable['format'],
     version: 'v1.0',
     status: 'Draft' as DeliverableStatus,
-    assignee: 'Mohammed Nadeem A',
-    dueDate: '2026-11-30'
+    assignee: '',
+    dueDate: todayStr
   });
 
   // State for Task Form
   const [taskForm, setTaskForm] = useState({
     title: '',
-    assignee: 'Mohammed Nadeem A',
+    assignee: '',
     status: 'To Do' as TaskStatus,
     priority: 'Medium' as TaskPriority,
-    dueDate: '2026-11-30',
+    dueDate: todayStr,
     description: '',
     clientId: clients[0]?.id || '',
     projectId: projects[0]?.id || ''
@@ -59,7 +61,7 @@ export const ActionModals: React.FC = () => {
   // State for Transaction Form (Income & Ledger Record)
   const [txnForm, setTxnForm] = useState({
     clientOrVendor: clients[0]?.name || '',
-    paidBy: 'Mohammed Nadeem A',
+    paidBy: '',
     serviceProvided: 'Video Editing, Post-Production Retainer',
     description: 'Video Editing & Creative Service Settlement',
     category: 'Client Contract Payment',
@@ -100,7 +102,7 @@ export const ActionModals: React.FC = () => {
     status: 'Active' as const,
     industry: 'Media & Production',
     scopeOfWork: 'Video Editing, Poster Designing',
-    accountManager: 'Mohammed Nadeem A',
+    accountManager: '',
     contactPerson: '',
     contactEmail: '',
     notes: '',
@@ -121,7 +123,7 @@ export const ActionModals: React.FC = () => {
       serviceCategory: projectForm.serviceCategory,
       status: projectForm.status,
       progress: 0,
-      assignedMembers: ['Mohammed Nadeem A'],
+      assignedMembers: [],
       startDate: new Date().toISOString().split('T')[0],
       deadline: projectForm.deadline,
       contractValue: Number(projectForm.contractValue),
@@ -191,7 +193,7 @@ export const ActionModals: React.FC = () => {
     addTransaction({
       clientOrVendor: company,
       clientId: matchingClient?.id,
-      paidBy: txnForm.paidBy || 'Mohammed Nadeem A',
+      paidBy: txnForm.paidBy.trim(),
       serviceProvided: txnForm.serviceProvided || txnForm.description || 'Production Service',
       projectValue: projVal,
       paymentReceived: received,
@@ -617,7 +619,7 @@ export const ActionModals: React.FC = () => {
                 <input
                   required
                   type="text"
-                  placeholder="e.g. Mohammed Nadeem A / Client Payer"
+                  placeholder="e.g. Client or Payer Name"
                   value={txnForm.paidBy}
                   onChange={e => setTxnForm({ ...txnForm, paidBy: e.target.value })}
                   className="w-full bg-[#F4F4F5] border border-[#E5E5E5] rounded p-2 text-xs focus:outline-none focus:border-[#171717]"

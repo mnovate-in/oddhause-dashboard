@@ -100,7 +100,7 @@ export const MeetingsView: React.FC = () => {
     title: '',
     category: 'Client' as MeetingCategory,
     status: 'Scheduled' as MeetingStatus,
-    meetingDate: '2026-11-10',
+    meetingDate: new Date().toISOString().split('T')[0],
     scheduledStartTime: '11:00',
     scheduledEndTime: '11:45',
     platform: 'Google Meet' as MeetingPlatform,
@@ -156,14 +156,14 @@ export const MeetingsView: React.FC = () => {
   const [followUpTaskData, setFollowUpTaskData] = useState({
     title: '',
     assignee: currentUser.name,
-    dueDate: '2026-11-30',
+    dueDate: new Date().toISOString().split('T')[0],
     priority: 'High' as const,
     description: ''
   });
 
   // Calculate Metrics from Actual Records
   const totalMeetings = meetings.length;
-  const todayStr = '2026-11-07'; // Canonical current app date
+  const todayStr = new Date().toISOString().split('T')[0]; // Canonical current app date
 
   const meetingsToday = meetings.filter(m => m.meetingDate === todayStr).length;
   const upcomingMeetings = meetings.filter(m => m.status === 'Scheduled' || m.status === 'Rescheduled').length;
@@ -731,7 +731,7 @@ export const MeetingsView: React.FC = () => {
                           setFollowUpTaskData({
                             title: `Follow-up on ${meeting.title}`,
                             assignee: currentUser.name,
-                            dueDate: '2026-11-30',
+                            dueDate: new Date().toISOString().split('T')[0],
                             priority: 'High',
                             description: `Action items and outcomes from meeting on ${meeting.meetingDate}.`
                           });

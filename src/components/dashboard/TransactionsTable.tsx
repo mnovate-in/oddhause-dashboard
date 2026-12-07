@@ -137,6 +137,8 @@ export const TransactionsTable: React.FC = () => {
         <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-[#E5E5E5] text-[10px] uppercase text-[#737373] font-semibold tracking-wider bg-[#FAFAFA]">
+              <th className="py-2 px-3 font-semibold">S.No</th>
+              <th className="py-2 px-3 font-semibold">Date</th>
               <th className="py-2 px-3 font-semibold">Company/Brand Name</th>
               <th className="py-2 px-3 font-semibold">Paid By</th>
               <th className="py-2 px-3 font-semibold">Service Provided</th>
@@ -152,15 +154,22 @@ export const TransactionsTable: React.FC = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#F4F4F5]">
-            {filtered.map((t) => {
-              const isRHL = t.clientOrVendor.includes('RADIANT') || t.clientOrVendor.includes('Radiant');
-              const isVB = t.clientOrVendor.includes('BEYOND') || t.clientOrVendor.includes('Beyond');
-
+            {filtered.map((t, index) => {
               return (
                 <tr 
                   key={t.id} 
                   className="hover:bg-[#FAFAFA] transition-colors"
                 >
+                  {/* S.No */}
+                  <td className="py-2.5 px-3 text-[#737373] tabular-nums text-[11px]">
+                    {index + 1}
+                  </td>
+
+                  {/* Date */}
+                  <td className="py-2.5 px-3 text-[#525252] tabular-nums whitespace-nowrap text-[11px]">
+                    {t.date || '—'}
+                  </td>
+
                   {/* Company / Brand Name */}
                   <td className="py-2.5 px-3 font-bold text-[#171717] whitespace-nowrap text-[11px]">
                     {t.clientOrVendor}
@@ -168,7 +177,7 @@ export const TransactionsTable: React.FC = () => {
 
                   {/* Paid By */}
                   <td className="py-2.5 px-3 text-[#525252] text-[11px] whitespace-nowrap font-medium">
-                    {t.paidBy || 'Mohammed Nadeem A'}
+                    {t.paidBy || '—'}
                   </td>
 
                   {/* Service Provided */}
@@ -282,7 +291,7 @@ export const TransactionsTable: React.FC = () => {
             </div>
 
             <form onSubmit={handleSaveEdit} className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="text-[11px] font-semibold text-[#737373] uppercase">Company/Brand Name</label>
                   <input
@@ -297,8 +306,19 @@ export const TransactionsTable: React.FC = () => {
                   <label className="text-[11px] font-semibold text-[#737373] uppercase">Paid By</label>
                   <input
                     type="text"
+                    placeholder="Enter payer name"
                     value={editingTxn.paidBy || ''}
                     onChange={(e) => setEditingTxn({ ...editingTxn, paidBy: e.target.value })}
+                    className="w-full mt-1 bg-[#F4F4F5] border border-[#E5E5E5] rounded p-2 text-xs text-[#171717] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-[#737373] uppercase">Date</label>
+                  <input
+                    type="date"
+                    required
+                    value={editingTxn.date || ''}
+                    onChange={(e) => setEditingTxn({ ...editingTxn, date: e.target.value })}
                     className="w-full mt-1 bg-[#F4F4F5] border border-[#E5E5E5] rounded p-2 text-xs text-[#171717] focus:outline-none"
                   />
                 </div>

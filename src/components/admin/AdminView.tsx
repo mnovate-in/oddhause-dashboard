@@ -525,7 +525,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ initialSubTab = 'leadershi
               <thead>
                 <tr className="border-b border-[#E5E5E5] text-[10px] uppercase text-[#A3A3A3] font-semibold bg-[#FAFAFA]">
                   <th className="py-2.5 px-3">System Capability</th>
-                  <th className="py-2.5 px-3 text-center">Admin (Mohammed Nadeem A)</th>
+                  <th className="py-2.5 px-3 text-center">Super Admin</th>
                   <th className="py-2.5 px-3 text-center">Chair Members (Leadership & Financials)</th>
                   <th className="py-2.5 px-3 text-center">Employees / Contractors</th>
                   <th className="py-2.5 px-3">Enforcement Mechanism</th>

@@ -97,7 +97,7 @@ export const ColdCallsView: React.FC = () => {
   const [logCallForm, setLogCallForm] = useState({
     callStatus: 'Done' as CallStatus,
     response: 'Interested' as CallResponse,
-    followUpDate: '2026-11-10',
+    followUpDate: new Date().toISOString().split('T')[0],
     followUpStatus: 'Scheduled' as FollowUpStatus,
     remarks: '',
     requirementNeed: ''
@@ -133,7 +133,8 @@ export const ColdCallsView: React.FC = () => {
   });
 
   // Today reference date in system
-  const todayStr = '2026-11-07';
+  const todayStr = new Date().toISOString().split('T')[0];
+  const twoDaysLaterStr = new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0];
 
   // Metrics derived from actual prospects
   const totalProspects = coldCalls.length;
@@ -150,9 +151,9 @@ export const ColdCallsView: React.FC = () => {
   const approachingReminders = useMemo(() => {
     return coldCalls.filter(c => {
       if (!c.followUpDate || c.followUpStatus === 'Done' || c.followUpStatus === 'Not Required') return false;
-      return c.followUpDate <= '2026-11-09';
+      return c.followUpDate <= twoDaysLaterStr;
     });
-  }, [coldCalls]);
+  }, [coldCalls, twoDaysLaterStr]);
 
   // Filtered and Sorted Cold Calls
   const filteredColdCalls = useMemo(() => {
@@ -966,7 +967,7 @@ export const ColdCallsView: React.FC = () => {
                               setLogCallForm({
                                 callStatus: 'Done',
                                 response: prospect.response || 'Interested',
-                                followUpDate: prospect.followUpDate || '2026-11-10',
+                                followUpDate: prospect.followUpDate || todayStr,
                                 followUpStatus: 'Scheduled',
                                 remarks: prospect.remarks,
                                 requirementNeed: prospect.requirementNeed
