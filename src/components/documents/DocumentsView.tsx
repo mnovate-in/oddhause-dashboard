@@ -63,8 +63,9 @@ export const DocumentsView: React.FC = () => {
   const [documentToView, setDocumentToView] = useState<CompanyDocument | null>(null);
   const [documentToEdit, setDocumentToEdit] = useState<CompanyDocument | null>(null);
 
-  // Hidden File Input
+  // Hidden File Input & Drag-and-Drop State
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
 
   // Add Document Form State
   const [addForm, setAddForm] = useState({
@@ -83,25 +84,52 @@ export const DocumentsView: React.FC = () => {
     notes: ''
   });
 
+  // Shared file processor for both browse & drag-and-drop
+  const processSelectedFile = (file: File) => {
+    const sizeInMB = (file.size / (1024 * 1024)).toFixed(1);
+    const sizeStr = file.size > 1024 * 1024 ? `${sizeInMB} MB` : `${Math.round(file.size / 1024)} KB`;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setAddForm(prev => ({
+        ...prev,
+        fileName: file.name,
+        fileSize: sizeStr,
+        fileType: file.type || 'application/pdf',
+        fileUrl: (event.target?.result as string) || '',
+        title: prev.title || file.name.replace(/\.[^/.]+$/, '').replace(/_/g, ' ')
+      }));
+    };
+    reader.readAsDataURL(file);
+  };
+
   // Handle local PDF file selection
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const sizeInMB = (file.size / (1024 * 1024)).toFixed(1);
-      const sizeStr = file.size > 1024 * 1024 ? `${sizeInMB} MB` : `${Math.round(file.size / 1024)} KB`;
-      
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setAddForm(prev => ({
-          ...prev,
-          fileName: file.name,
-          fileSize: sizeStr,
-          fileType: file.type || 'application/pdf',
-          fileUrl: (event.target?.result as string) || '',
-          title: prev.title || file.name.replace(/\.[^/.]+$/, '').replace(/_/g, ' ')
-        }));
-      };
-      reader.readAsDataURL(file);
+      processSelectedFile(file);
+    }
+  };
+
+  const handleFileDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isDraggingFile) setIsDraggingFile(true);
+  };
+
+  const handleFileDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingFile(false);
+  };
+
+  const handleFileDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingFile(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      processSelectedFile(file);
     }
   };
 
@@ -613,7 +641,18 @@ Status: Verified Official Copy
               )}
 
               {/* PDF File Upload Zone */}
-              <div className="p-3 bg-[#FAFAFA] border-2 border-dashed border-[#E5E5E5] hover:border-[#171717] rounded text-center transition-colors">
+              <div
+                onDragEnter={handleFileDragOver}
+                onDragOver={handleFileDragOver}
+                onDragLeave={handleFileDragLeave}
+                onDrop={handleFileDrop}
+                onClick={() => fileInputRef.current?.click()}
+                className={`p-3 border-2 border-dashed rounded text-center transition-colors cursor-pointer ${
+                  isDraggingFile
+                    ? 'bg-emerald-50/70 border-[#171717]'
+                    : 'bg-[#FAFAFA] border-[#E5E5E5] hover:border-[#171717]'
+                }`}
+              >
                 <input
                   type="file"
                   ref={fileInputRef}
