@@ -51,6 +51,7 @@ import {
   ColdCallCallLog 
 } from '@/types';
 import { formatDate } from '@/lib/utils';
+import { parseCSV, normalizeDateString, matchAllowedOption } from '@/lib/csv';
 
 export const ColdCallsView: React.FC = () => {
   const { 
@@ -203,38 +204,87 @@ export const ColdCallsView: React.FC = () => {
       const text = event.target?.result as string;
       if (!text) return;
 
-      const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0);
-      if (lines.length <= 1) return;
+      const rows = parseCSV(text);
+      if (rows.length <= 1) {
+        alert('CSV file has no data rows to import.');
+        return;
+      }
+
+      const headers = rows[0].map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+      const findCol = (candidates: string[], fallbackIdx: number): number => {
+        const idx = headers.findIndex((h) => candidates.some((c) => h === c || h.includes(c)));
+        return idx !== -1 ? idx : fallbackIdx;
+      };
+
+      const colDate = findCol(['date', 'calldate'], 0);
+      const colCompany = findCol(['companyname', 'company', 'businessname', 'clientname', 'organization'], 1);
+      const colContact = findCol(['contactperson', 'contactname', 'contact', 'leadname', 'name'], 2);
+      const colDesig = findCol(['designation', 'role', 'title', 'position'], 3);
+      const colPhone = findCol(['phonenumber', 'phone', 'mobile', 'contactnumber', 'tel'], 4);
+      const colWa = findCol(['whatsappnumber', 'whatsapp', 'wa'], 5);
+      const colIndustry = findCol(['industry', 'sector', 'category', 'niche'], 6);
+      const colLocation = findCol(['location', 'address', 'city', 'place', 'area'], 7);
+      const colReq = findCol(['requirementneed', 'requirement', 'need', 'service', 'scope'], 8);
+      const colStatus = findCol(['callstatus', 'status'], 9);
+      const colResponse = findCol(['response', 'outcome', 'feedback'], 10);
+      const colFollowUpDate = findCol(['followupdate', 'nextfollowup', 'callbackdate'], 11);
+      const colFollowUpStatus = findCol(['followupstatus'], 12);
+      const colPriority = findCol(['priority'], 13);
+      const colRemarks = findCol(['remarks', 'notes', 'comment'], 14);
+      const colChair = findCol(['assignedchair', 'assignedto', 'owner', 'chair'], 15);
+
+      const CALL_STATUSES: CallStatus[] = ['Not Started', 'Done', 'Follow-Up Required', 'Not Reachable', 'No Answer', 'Completed'];
+      const RESPONSES: CallResponse[] = ['Yes', 'No', 'Interested', 'Not Interested', 'Call Later', 'Meeting Scheduled', 'Proposal Requested'];
+      const FOLLOW_UP_STATUSES: FollowUpStatus[] = ['Not Done', 'Done', 'Scheduled', 'Overdue', 'Not Required'];
+      const PRIORITIES: PriorityLevel[] = ['High', 'Medium', 'Low'];
 
       const imported: Array<Omit<ColdCallProspect, 'id' | 'createdAt' | 'updatedAt'>> = [];
+      const fallbackDate = new Date().toISOString().split('T')[0];
 
-      for (let i = 1; i < lines.length; i++) {
-        const parts = lines[i].split(',').map(p => p.trim().replace(/^"|"$/g, ''));
-        if (parts.length >= 2 && parts[1]) {
-          imported.push({
-            date: parts[0] || new Date().toISOString().split('T')[0],
-            companyName: parts[1] || 'Unknown Company',
-            contactPerson: parts[2] || 'Lead Contact',
-            designation: parts[3] || '',
-            phoneNumber: parts[4] || '',
-            whatsappNumber: parts[5] || parts[4] || '',
-            industry: parts[6] || 'General Corporate',
-            location: parts[7] || '',
-            requirementNeed: parts[8] || '',
-            callStatus: (parts[9] as CallStatus) || 'Not Started',
-            response: (parts[10] as CallResponse) || 'Call Later',
-            followUpDate: parts[11] || '',
-            followUpStatus: (parts[12] as FollowUpStatus) || 'Not Done',
-            priority: (parts[13] as PriorityLevel) || 'Medium',
-            remarks: parts[14] || '',
-            assignedChair: parts[15] || currentUser.name
-          });
-        }
+      for (let i = 1; i < rows.length; i++) {
+        const parts = rows[i];
+        const company = (parts[colCompany] || '').trim();
+        const contact = (parts[colContact] || '').trim();
+        if (!company && !contact) continue;
+
+        const phone = (parts[colPhone] || '').trim();
+        const wa = (parts[colWa] || '').trim();
+
+        imported.push({
+          date: normalizeDateString(parts[colDate], fallbackDate),
+          companyName: company || 'Unknown Company',
+          contactPerson: contact || 'Lead Contact',
+          designation: (parts[colDesig] || '').trim(),
+          phoneNumber: phone,
+          whatsappNumber: wa || phone,
+          industry: (parts[colIndustry] || '').trim() || 'General Corporate',
+          location: (parts[colLocation] || '').trim(),
+          requirementNeed: (parts[colReq] || '').trim(),
+          callStatus: matchAllowedOption(parts[colStatus], CALL_STATUSES, 'Not Started', {
+            pending: 'Not Started',
+            'follow up': 'Follow-Up Required',
+            followup: 'Follow-Up Required',
+            unreachable: 'Not Reachable',
+          }),
+          response: matchAllowedOption(parts[colResponse], RESPONSES, 'Call Later', {
+            'call back': 'Call Later',
+            callback: 'Call Later',
+            meeting: 'Meeting Scheduled',
+            proposal: 'Proposal Requested',
+          }),
+          followUpDate: normalizeDateString(parts[colFollowUpDate], ''),
+          followUpStatus: matchAllowedOption(parts[colFollowUpStatus], FOLLOW_UP_STATUSES, 'Not Done'),
+          priority: matchAllowedOption(parts[colPriority], PRIORITIES, 'Medium'),
+          remarks: (parts[colRemarks] || '').trim(),
+          assignedChair: (parts[colChair] || '').trim() || currentUser.name,
+        });
       }
 
       if (imported.length > 0) {
         importColdCallsFromCSV(imported);
         alert(`Successfully imported ${imported.length} prospects into Cold Call Management.`);
+      } else {
+        alert('No valid prospect rows found. Make sure your CSV has a Company Name or Contact Person column.');
       }
     };
     reader.readAsText(file);

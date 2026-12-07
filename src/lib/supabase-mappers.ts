@@ -1,5 +1,6 @@
 import { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
+import { normalizeDateString } from '@/lib/csv';
 import {
   AuditLogEntry,
   Client,
@@ -539,31 +540,36 @@ export const toMeetingNotificationRow = (n: MeetingNotification) => ({
   is_read: Boolean(n.read),
 });
 
-export const toColdCallRow = (c: ColdCallProspect) => ({
-  id: c.id,
-  date: c.date,
-  company_name: c.companyName,
-  contact_person: c.contactPerson,
-  designation: c.designation || null,
-  phone_number: c.phoneNumber || null,
-  whatsapp_number: c.whatsappNumber || null,
-  industry: c.industry || null,
-  location: c.location || null,
-  requirement_need: c.requirementNeed || null,
-  call_status: c.callStatus,
-  response: c.response,
-  follow_up_date: c.followUpDate || null,
-  follow_up_status: c.followUpStatus,
-  priority: c.priority,
-  remarks: c.remarks || null,
-  assigned_chair: c.assignedChair || null,
-  assigned_to_email: c.assignedToEmail || null,
-  is_converted_to_client: Boolean(c.isConvertedToClient),
-  converted_client_id: c.convertedClientId || null,
-  converted_at: c.convertedAt || null,
-  call_logs: c.callLogs || [],
-  is_deleted: false,
-});
+export const toColdCallRow = (c: ColdCallProspect) => {
+  const todayStr = new Date().toISOString().split('T')[0];
+  const normalizedDate = normalizeDateString(c.date, todayStr);
+  const normalizedFollowUp = normalizeDateString(c.followUpDate, '');
+  return {
+    id: c.id,
+    date: normalizedDate,
+    company_name: c.companyName,
+    contact_person: c.contactPerson,
+    designation: c.designation || null,
+    phone_number: c.phoneNumber || null,
+    whatsapp_number: c.whatsappNumber || null,
+    industry: c.industry || null,
+    location: c.location || null,
+    requirement_need: c.requirementNeed || null,
+    call_status: c.callStatus || 'Not Started',
+    response: c.response || 'Call Later',
+    follow_up_date: normalizedFollowUp || null,
+    follow_up_status: c.followUpStatus || 'Not Done',
+    priority: c.priority || 'Medium',
+    remarks: c.remarks || null,
+    assigned_chair: c.assignedChair || null,
+    assigned_to_email: c.assignedToEmail || null,
+    is_converted_to_client: Boolean(c.isConvertedToClient),
+    converted_client_id: c.convertedClientId || null,
+    converted_at: c.convertedAt || null,
+    call_logs: c.callLogs || [],
+    is_deleted: false,
+  };
+};
 
 export const toRecycleBinRow = (b: RecycleBinItem) => ({
   id: b.id,
