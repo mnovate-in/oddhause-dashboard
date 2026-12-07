@@ -116,7 +116,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ initialSubTab = 'leadershi
         </div>
         <h3 className="font-bold text-base text-[#171717]">Access Restricted</h3>
         <p className="text-xs text-[#737373] max-w-md mx-auto">
-          You are currently logged in as a <b>Chair Member</b> ({currentUser.email}). System administration, employee roster provisioning, role assignments, and security configurations are restricted to <b>Admin</b> (admin.oddhouse@gmail.com).
+          You are currently logged in as a <b>Chair Member</b> ({currentUser.email}). System administration, employee roster provisioning, role assignments, and security configurations are restricted to <b>Admin</b> (admin@oddhause.com).
         </p>
       </div>
     );
@@ -285,7 +285,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ initialSubTab = 'leadershi
               </thead>
               <tbody className="divide-y divide-[#F4F4F5]">
                 {users.map(u => {
-                  const isMasterAdmin = u.email.toLowerCase() === 'admin.oddhouse@gmail.com';
+                  const isMasterAdmin = u.email.toLowerCase() === 'admin@oddhause.com';
                   const normalizedEmail = u.email.toLowerCase();
 
                   return (
