@@ -55,13 +55,16 @@ export const AdminView: React.FC<AdminViewProps> = ({ initialSubTab = 'leadershi
     }
   }, [initialSubTab]);
 
-  // Invite Employee Form State
+  // Invite / Create User Form State
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
+  const [inviteLoading, setInviteLoading] = useState(false);
+  const [inviteError, setInviteError] = useState<string | null>(null);
   const [inviteForm, setInviteForm] = useState({
     name: '',
     email: '',
     role: 'EMPLOYEE' as RoleType,
-    title: 'Creative Specialist'
+    title: 'Creative Specialist',
+    temporaryPassword: ''
   });
 
   // Super Admin Password Administration State
@@ -166,13 +169,30 @@ export const AdminView: React.FC<AdminViewProps> = ({ initialSubTab = 'leadershi
     }
   };
 
-  const handleInviteSubmit = (e: React.FormEvent) => {
+  const handleInviteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (inviteForm.email && inviteForm.name) {
-      inviteEmployee(inviteForm.email, inviteForm.name, inviteForm.role, inviteForm.title);
-      setInviteModalOpen(false);
-      setInviteForm({ name: '', email: '', role: 'EMPLOYEE', title: 'Creative Specialist' });
+    if (!inviteForm.email || !inviteForm.name) return;
+
+    setInviteLoading(true);
+    setInviteError(null);
+    const res = await inviteEmployee(
+      inviteForm.email,
+      inviteForm.name,
+      inviteForm.role,
+      inviteForm.title,
+      inviteForm.temporaryPassword
+    );
+    setInviteLoading(false);
+
+    if (!res.success) {
+      setInviteError(res.error || 'Failed to create user.');
+      return;
     }
+
+    setRoleChangeNotice(`Provisioned "${inviteForm.name}" (${inviteForm.email}) as ${inviteForm.role}.`);
+    setTimeout(() => setRoleChangeNotice(null), 4000);
+    setInviteModalOpen(false);
+    setInviteForm({ name: '', email: '', role: 'EMPLOYEE', title: 'Creative Specialist', temporaryPassword: '' });
   };
 
   const PERMISSION_MATRIX = [
@@ -265,9 +285,21 @@ export const AdminView: React.FC<AdminViewProps> = ({ initialSubTab = 'leadershi
                 Admin master control and Chair leadership accounts. Admin can reassign any user between Chair and Employee.
               </p>
             </div>
-            <span className="text-[11px] text-[#15803D] bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded font-medium">
-              Admin Role Management Active
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] text-[#15803D] bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded font-medium">
+                Admin Role Management Active
+              </span>
+              <button
+                onClick={() => {
+                  setInviteError(null);
+                  setInviteModalOpen(true);
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-[#171717] hover:bg-black text-white rounded text-xs font-medium transition-colors"
+              >
+                <UserPlus size={13} />
+                <span>Add User</span>
+              </button>
+            </div>
           </div>
 
           <div className="overflow-x-auto">
@@ -666,6 +698,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ initialSubTab = 'leadershi
                   <option value="EMPLOYEE">Employee (Task Execution)</option>
                   <option value="CHAIR">Chair Member (Leadership & Full Financials)</option>
                   <option value="PROJECT_MANAGER">Project Manager</option>
+                  <option value="CONTRACTOR">Contractor</option>
+                  <option value="ADMIN">Admin (Full System Control)</option>
                 </select>
               </div>
 
@@ -681,6 +715,26 @@ export const AdminView: React.FC<AdminViewProps> = ({ initialSubTab = 'leadershi
                 />
               </div>
 
+              <div>
+                <label className="text-[11px] font-semibold text-[#737373] uppercase">
+                  Initial Password <span className="font-normal text-[#A3A3A3]">(optional — min 8 chars)</span>
+                </label>
+                <input
+                  type="password"
+                  minLength={8}
+                  placeholder="Leave blank to send email invite"
+                  value={inviteForm.temporaryPassword}
+                  onChange={(e) => setInviteForm({ ...inviteForm, temporaryPassword: e.target.value })}
+                  className="w-full mt-1 bg-[#F4F4F5] border border-[#E5E5E5] rounded p-2 text-xs text-[#171717] focus:outline-none focus:border-[#171717]"
+                />
+              </div>
+
+              {inviteError && (
+                <div className="p-2 bg-rose-50 border border-rose-200 text-rose-700 rounded text-[11px]">
+                  {inviteError}
+                </div>
+              )}
+
               <div className="pt-3 border-t border-[#F4F4F5] flex justify-end gap-2">
                 <button
                   type="button"
@@ -691,9 +745,14 @@ export const AdminView: React.FC<AdminViewProps> = ({ initialSubTab = 'leadershi
                 </button>
                 <button
                   type="submit"
-                  className="px-3 py-1.5 bg-[#171717] text-white hover:bg-black rounded text-xs font-medium"
+                  disabled={inviteLoading}
+                  className="px-3 py-1.5 bg-[#171717] text-white hover:bg-black rounded text-xs font-medium disabled:opacity-50"
                 >
-                  Send Invite
+                  {inviteLoading
+                    ? 'Creating...'
+                    : inviteForm.temporaryPassword
+                    ? 'Create User'
+                    : 'Send Invite'}
                 </button>
               </div>
             </form>

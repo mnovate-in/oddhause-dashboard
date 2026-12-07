@@ -162,7 +162,7 @@ export const AuditLogsView: React.FC = () => {
       case 'RESTORE':
         return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">RESTORE</span>;
       case 'PERMANENT_DELETE':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-950 text-red-200 border border-red-800">PERM PURGE</span>;
+        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-950 text-red-200 border border-red-800">PERMANENT DELETE</span>;
       case 'ROLE_CHANGE':
         return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">ROLE CHG</span>;
       case 'CONVERT':
@@ -360,7 +360,7 @@ export const AuditLogsView: React.FC = () => {
               <option value="STATUS_CHANGE">STATUS_CHANGE</option>
               <option value="DELETE">DELETE</option>
               <option value="RESTORE">RESTORE</option>
-              <option value="PERMANENT_DELETE">PERMANENT_DELETE</option>
+              <option value="PERMANENT_DELETE">PERMANENT DELETE</option>
               <option value="ROLE_CHANGE">ROLE_CHANGE</option>
               <option value="CONVERT">CONVERT</option>
               <option value="DISPATCH">DISPATCH</option>

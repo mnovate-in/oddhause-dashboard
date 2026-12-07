@@ -473,7 +473,13 @@ interface AgencyContextType {
   
   // Role & Employee Management (Admin only)
   changeUserRole: (userId: string, newRole: RoleType) => void;
-  inviteEmployee: (email: string, name: string, role: RoleType, title?: string) => void;
+  inviteEmployee: (
+    email: string,
+    name: string,
+    role: RoleType,
+    title?: string,
+    temporaryPassword?: string
+  ) => Promise<{ success: boolean; error?: string }>;
   updateEmployee: (id: string, updates: Partial<UserProfile>) => void;
   deactivateEmployee: (id: string) => void;
   deleteEmployee: (id: string) => void;
@@ -2928,7 +2934,21 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (currentUser.id === userId) {
       setCurrentUser(prev => ({ ...prev, role: newRole }));
     }
-    persistState({ users: updatedUsers, employees: updatedEmployees });
+
+    if (session?.access_token) {
+      void fetch('/api/admin/users', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          userId,
+          role: newRole,
+          title: newRole === 'CHAIR' ? 'Chair Member' : undefined,
+        }),
+      });
+    }
 
     logAuditEvent({
       actionType: 'ROLE_CHANGE',
@@ -2948,33 +2968,57 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
   };
 
-  const inviteEmployee = (email: string, name: string, role: RoleType, title?: string) => {
+  const inviteEmployee = async (
+    email: string,
+    name: string,
+    role: RoleType,
+    title?: string,
+    temporaryPassword?: string
+  ): Promise<{ success: boolean; error?: string }> => {
     if (!isAdmin) {
-      alert('Only Admin can invite employees.');
-      return;
+      return { success: false, error: 'Only Super Admin can create or invite users.' };
     }
-    const newEmp: UserProfile = {
-      id: `emp-${Date.now()}`,
-      email,
-      name,
-      role,
-      title: title || 'Team Specialist',
-      avatar: name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase(),
-      status: 'Invited',
-      createdAt: new Date().toISOString().split('T')[0]
-    };
-    const updated = [...employees, newEmp];
-    setEmployees(updated);
-    persistState({ employees: updated });
 
-    logAuditEvent({
-      actionType: 'CREATE',
-      module: 'Admin',
-      recordType: 'UserProfile',
-      recordId: newEmp.id,
-      recordName: newEmp.name,
-      description: `Invited new employee "${newEmp.name}" (${newEmp.email}) with role ${newEmp.role}.`
-    });
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({
+          email,
+          fullName: name,
+          role,
+          title: title || 'Team Specialist',
+          temporaryPassword: temporaryPassword?.trim() || undefined,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success || !data.user) {
+        return { success: false, error: data.error || 'Failed to create user.' };
+      }
+
+      const createdUser = mapProfile(data.user);
+      setUsers(prev => [createdUser, ...prev.filter(u => u.id !== createdUser.id)]);
+      if (createdUser.role === 'EMPLOYEE' || createdUser.role === 'PROJECT_MANAGER' || createdUser.role === 'CONTRACTOR') {
+        setEmployees(prev => [createdUser, ...prev.filter(e => e.id !== createdUser.id)]);
+      }
+
+      logAuditEvent({
+        actionType: 'CREATE',
+        module: 'Admin',
+        recordType: 'UserProfile',
+        recordId: createdUser.id,
+        recordName: createdUser.name,
+        description: `Provisioned user "${createdUser.name}" (${createdUser.email}) with role ${createdUser.role}.`
+      });
+
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Network error while creating user.' };
+    }
   };
 
   const updateEmployee = (id: string, updates: Partial<UserProfile>) => {
@@ -2982,9 +3026,24 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       alert('Only Admin can edit employee accounts.');
       return;
     }
-    const updated = employees.map(e => e.id === id ? { ...e, ...updates } : e);
-    setEmployees(updated);
-    persistState({ employees: updated });
+    setEmployees(prev => prev.map(e => e.id === id ? { ...e, ...updates } : e));
+    setUsers(prev => prev.map(u => u.id === id ? { ...u, ...updates } : u));
+
+    if (session?.access_token) {
+      void fetch('/api/admin/users', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          userId: id,
+          role: updates.role,
+          status: updates.status,
+          title: updates.title,
+        }),
+      });
+    }
   };
 
   const deactivateEmployee = (id: string) => {
@@ -2992,9 +3051,19 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       alert('Only Admin can deactivate employees.');
       return;
     }
-    const updated = employees.map(e => e.id === id ? { ...e, status: 'Deactivated' as const } : e);
-    setEmployees(updated);
-    persistState({ employees: updated });
+    setEmployees(prev => prev.map(e => e.id === id ? { ...e, status: 'Deactivated' as const } : e));
+    setUsers(prev => prev.map(u => u.id === id ? { ...u, status: 'Deactivated' as const } : u));
+
+    if (session?.access_token) {
+      void fetch('/api/admin/users', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ userId: id, status: 'Deactivated' }),
+      });
+    }
 
     logAuditEvent({
       actionType: 'STATUS_CHANGE',
@@ -3011,9 +3080,17 @@ export const AgencyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       alert('Only Admin can delete employees.');
       return;
     }
-    const updated = employees.filter(e => e.id !== id);
-    setEmployees(updated);
-    persistState({ employees: updated });
+    setEmployees(prev => prev.filter(e => e.id !== id));
+    setUsers(prev => prev.filter(u => u.id !== id));
+
+    if (session?.access_token) {
+      void fetch(`/api/admin/users?userId=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
+    }
   };
 
   // Backups

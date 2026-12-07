@@ -128,3 +128,32 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: err.message || 'Failed to update user.' }, { status: 500 });
   }
 }
+
+export async function DELETE(req: NextRequest) {
+  const auth = await requireAdminUser(req);
+  if (auth.error) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  try {
+    const userId = req.nextUrl.searchParams.get('userId');
+    if (!userId) {
+      return NextResponse.json({ error: 'userId is required.' }, { status: 400 });
+    }
+
+    if (userId === auth.admin?.id) {
+      return NextResponse.json({ error: 'You cannot delete your own active Super Admin account.' }, { status: 400 });
+    }
+
+    const adminClient = getSupabaseAdminClient();
+    await adminClient.from('profiles').delete().eq('id', userId);
+    const { error: authDeleteErr } = await adminClient.auth.admin.deleteUser(userId);
+    if (authDeleteErr && !authDeleteErr.message.toLowerCase().includes('not found')) {
+      return NextResponse.json({ error: authDeleteErr.message }, { status: 400 });
+    }
+
+    return NextResponse.json({ success: true, message: 'User deleted successfully.' });
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message || 'Failed to delete user.' }, { status: 500 });
+  }
+}
