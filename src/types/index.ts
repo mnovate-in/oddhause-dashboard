@@ -478,6 +478,7 @@ export interface CompanyDocument {
   version?: string;
   notes?: string;
   tags?: string[];
+  assignedEmployeeIds?: string[];
   isArchived?: boolean;
 }
 

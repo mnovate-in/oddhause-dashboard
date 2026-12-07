@@ -192,7 +192,7 @@ export const Sidebar: React.FC = () => {
           >
             <div className="flex items-center gap-2">
               <FileText size={14} className={activeTab === 'documents' ? 'text-[#171717]' : 'text-[#737373]'} />
-              <span>Documents & SOPs</span>
+              <span>{isAdmin ? 'Documents & SOPs' : isChair ? 'SOPs' : 'Assigned SOPs'}</span>
             </div>
             <span className="text-[9px] bg-rose-50 text-rose-700 border border-rose-200 px-1 rounded font-medium">
               PDF

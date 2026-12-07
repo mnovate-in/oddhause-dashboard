@@ -36,10 +36,22 @@ export const DocumentsView: React.FC = () => {
     requestDelete,
     clients, 
     projects,
+    employees,
+    users,
     currentUser, 
     isAdmin, 
     isChair 
   } = useAgency();
+
+  const assignableEmployees = useMemo(() => {
+    const map = new Map<string, { id: string; name: string; email: string; role: string }>();
+    [...employees, ...users].forEach((u) => {
+      if (u.role === 'EMPLOYEE' || u.role === 'PROJECT_MANAGER' || u.role === 'CONTRACTOR') {
+        map.set(u.id, { id: u.id, name: u.name, email: u.email, role: u.role });
+      }
+    });
+    return Array.from(map.values());
+  }, [employees, users]);
 
   // Filters & Search
   const [searchQuery, setSearchQuery] = useState('');
@@ -57,7 +69,7 @@ export const DocumentsView: React.FC = () => {
   // Add Document Form State
   const [addForm, setAddForm] = useState({
     title: '',
-    category: 'Invoice' as DocumentCategory,
+    category: (isChair ? 'SOP' : 'Invoice') as DocumentCategory,
     fileName: '',
     fileSize: '1.2 MB',
     fileType: 'application/pdf',
@@ -67,6 +79,7 @@ export const DocumentsView: React.FC = () => {
     projectId: '',
     projectTitle: '',
     tags: 'Verified, Final',
+    assignedEmployeeIds: [] as string[],
     notes: ''
   });
 
@@ -102,7 +115,7 @@ export const DocumentsView: React.FC = () => {
 
     addDocument({
       title: addForm.title.trim(),
-      category: addForm.category,
+      category: isAdmin ? addForm.category : 'SOP',
       fileName: addForm.fileName || `${addForm.title.replace(/\s+/g, '_')}.pdf`,
       fileSize: addForm.fileSize || '1.0 MB',
       fileType: addForm.fileType || 'application/pdf',
@@ -114,13 +127,14 @@ export const DocumentsView: React.FC = () => {
       uploadedBy: currentUser.name,
       notes: addForm.notes.trim(),
       tags: addForm.tags.split(',').map(t => t.trim()).filter(Boolean),
+      assignedEmployeeIds: (isAdmin ? addForm.category : 'SOP') === 'SOP' ? addForm.assignedEmployeeIds : undefined,
       isArchived: false
     });
 
     setIsAddModalOpen(false);
     setAddForm({
       title: '',
-      category: 'Invoice',
+      category: isChair ? 'SOP' : 'Invoice',
       fileName: '',
       fileSize: '1.2 MB',
       fileType: 'application/pdf',
@@ -130,6 +144,7 @@ export const DocumentsView: React.FC = () => {
       projectId: '',
       projectTitle: '',
       tags: 'Verified, Final',
+      assignedEmployeeIds: [],
       notes: ''
     });
   };
@@ -168,15 +183,28 @@ Status: Verified Official Copy
     }
   };
 
+  // Role-based Document & SOP Visibility
+  const roleVisibleDocuments = useMemo(() => {
+    if (isAdmin) return documents;
+    if (isChair) return documents.filter((d) => d.category === 'SOP');
+    return documents.filter(
+      (d) =>
+        d.category === 'SOP' &&
+        Array.isArray(d.assignedEmployeeIds) &&
+        (d.assignedEmployeeIds.includes(currentUser.id) ||
+          d.assignedEmployeeIds.includes(currentUser.email))
+    );
+  }, [documents, isAdmin, isChair, currentUser.id, currentUser.email]);
+
   // Derived Metrics
-  const totalCount = documents.length;
-  const invoiceCount = documents.filter(d => d.category === 'Invoice').length;
-  const agreementCount = documents.filter(d => d.category === 'Agreement').length;
-  const sopCount = documents.filter(d => d.category === 'SOP').length;
+  const totalCount = roleVisibleDocuments.length;
+  const invoiceCount = roleVisibleDocuments.filter(d => d.category === 'Invoice').length;
+  const agreementCount = roleVisibleDocuments.filter(d => d.category === 'Agreement').length;
+  const sopCount = roleVisibleDocuments.filter(d => d.category === 'SOP').length;
 
   // Filtered List
   const filteredDocuments = useMemo(() => {
-    return documents.filter(doc => {
+    return roleVisibleDocuments.filter(doc => {
       const matchesSearch = 
         doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         doc.fileName.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -190,7 +218,7 @@ Status: Verified Official Copy
 
       return matchesSearch && matchesCategory && matchesClient;
     });
-  }, [documents, searchQuery, categoryFilter, clientFilter]);
+  }, [roleVisibleDocuments, searchQuery, categoryFilter, clientFilter]);
 
   // Color Pill helper
   const getCategoryBadge = (cat: DocumentCategory) => {
@@ -216,58 +244,72 @@ Status: Verified Official Copy
               <FileText size={14} />
             </div>
             <h2 className="text-base font-bold text-[#171717] tracking-tight">
-              PDF Documents, Agreements & SOPs
+              {isAdmin ? 'PDF Documents, Agreements & SOPs' : isChair ? 'Standard Operating Procedures (SOPs)' : 'Assigned SOPs'}
             </h2>
             <span className="text-[10px] bg-neutral-100 text-[#525252] font-mono px-2 py-0.5 rounded border border-[#E5E5E5]">
-              Document Vault
+              {isAdmin ? 'Document Vault' : 'SOP Vault'}
             </span>
           </div>
           <p className="text-xs text-[#737373] mt-0.5">
-            Secure central archive for PDF copies of tax invoices, signed client service agreements, and standard operating procedures.
+            {isAdmin
+              ? 'Secure central archive for PDF copies of tax invoices, signed client service agreements, and standard operating procedures.'
+              : isChair
+              ? 'Manage Standard Operating Procedures (SOPs) and assign access to designated employees.'
+              : 'Standard Operating Procedures (SOPs) assigned to you by leadership.'}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           {(isAdmin || isChair) && (
             <button
-              onClick={() => setIsAddModalOpen(true)}
+              onClick={() => {
+                setAddForm((prev) => ({
+                  ...prev,
+                  category: isAdmin ? prev.category : 'SOP',
+                }));
+                setIsAddModalOpen(true);
+              }}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-[#171717] hover:bg-black text-white rounded text-xs font-semibold transition-colors shadow-sm"
             >
               <Plus size={13} />
-              <span>Add PDF Document</span>
+              <span>{isAdmin ? 'Add PDF Document' : 'Add SOP'}</span>
             </button>
           )}
         </div>
       </div>
 
       {/* KPI Overview Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div className={`grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-4' : 'sm:grid-cols-2'} gap-2.5`}>
         <div 
           onClick={() => setCategoryFilter('All')}
           className={`bg-white border rounded p-3 cursor-pointer transition-all ${categoryFilter === 'All' ? 'border-[#171717] ring-1 ring-[#171717]' : 'border-[#E5E5E5] hover:border-[#A3A3A3]'}`}
         >
-          <div className="text-[10px] font-semibold text-[#737373] uppercase tracking-wider">Total Documents</div>
+          <div className="text-[10px] font-semibold text-[#737373] uppercase tracking-wider">{isAdmin ? 'Total Documents' : 'Total Accessible SOPs'}</div>
           <div className="text-lg font-bold text-[#171717] mt-0.5">{totalCount}</div>
-          <div className="text-[10px] text-[#A3A3A3]">All PDF copies archived</div>
+          <div className="text-[10px] text-[#A3A3A3]">{isAdmin ? 'All PDF copies archived' : 'Visible to your role'}</div>
         </div>
 
-        <div 
-          onClick={() => setCategoryFilter('Invoice')}
-          className={`bg-white border rounded p-3 cursor-pointer transition-all ${categoryFilter === 'Invoice' ? 'border-emerald-600 ring-1 ring-emerald-600' : 'border-[#E5E5E5] hover:border-emerald-300'}`}
-        >
-          <div className="text-[10px] font-semibold text-emerald-800 uppercase tracking-wider">Invoice Copies</div>
-          <div className="text-lg font-bold text-emerald-700 mt-0.5">{invoiceCount}</div>
-          <div className="text-[10px] text-emerald-600">Client billing & tax PDFs</div>
-        </div>
+        {isAdmin && (
+          <>
+            <div 
+              onClick={() => setCategoryFilter('Invoice')}
+              className={`bg-white border rounded p-3 cursor-pointer transition-all ${categoryFilter === 'Invoice' ? 'border-emerald-600 ring-1 ring-emerald-600' : 'border-[#E5E5E5] hover:border-emerald-300'}`}
+            >
+              <div className="text-[10px] font-semibold text-emerald-800 uppercase tracking-wider">Invoice Copies</div>
+              <div className="text-lg font-bold text-emerald-700 mt-0.5">{invoiceCount}</div>
+              <div className="text-[10px] text-emerald-600">Client billing & tax PDFs</div>
+            </div>
 
-        <div 
-          onClick={() => setCategoryFilter('Agreement')}
-          className={`bg-white border rounded p-3 cursor-pointer transition-all ${categoryFilter === 'Agreement' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-[#E5E5E5] hover:border-blue-300'}`}
-        >
-          <div className="text-[10px] font-semibold text-blue-800 uppercase tracking-wider">Agreements & Contracts</div>
-          <div className="text-lg font-bold text-blue-700 mt-0.5">{agreementCount}</div>
-          <div className="text-[10px] text-blue-600">Signed client & vendor SLAs</div>
-        </div>
+            <div 
+              onClick={() => setCategoryFilter('Agreement')}
+              className={`bg-white border rounded p-3 cursor-pointer transition-all ${categoryFilter === 'Agreement' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-[#E5E5E5] hover:border-blue-300'}`}
+            >
+              <div className="text-[10px] font-semibold text-blue-800 uppercase tracking-wider">Agreements & Contracts</div>
+              <div className="text-lg font-bold text-blue-700 mt-0.5">{agreementCount}</div>
+              <div className="text-[10px] text-blue-600">Signed client & vendor SLAs</div>
+            </div>
+          </>
+        )}
 
         <div 
           onClick={() => setCategoryFilter('SOP')}
@@ -300,8 +342,8 @@ Status: Verified Official Copy
               className="px-2.5 py-1.5 bg-[#F4F4F5] border border-[#E5E5E5] rounded text-xs text-[#171717] focus:outline-none"
             >
               <option value="All">All Categories ({totalCount})</option>
-              <option value="Invoice">Invoices ({invoiceCount})</option>
-              <option value="Agreement">Agreements ({agreementCount})</option>
+              {isAdmin && <option value="Invoice">Invoices ({invoiceCount})</option>}
+              {isAdmin && <option value="Agreement">Agreements ({agreementCount})</option>}
               <option value="SOP">SOPs ({sopCount})</option>
             </select>
 
@@ -445,7 +487,7 @@ Status: Verified Official Copy
                           >
                             <Download size={13} />
                           </button>
-                          {(isAdmin || isChair) && (
+                          {(isAdmin || (isChair && doc.category === 'SOP')) && (
                             <>
                               <button
                                 onClick={() => setDocumentToEdit(doc)}
@@ -525,17 +567,50 @@ Status: Verified Official Copy
                 <div>
                   <label className="block font-medium text-[#737373] mb-1">Document Category *</label>
                   <select
-                    value={addForm.category}
+                    value={isAdmin ? addForm.category : 'SOP'}
+                    disabled={!isAdmin}
                     onChange={(e) => setAddForm(prev => ({ ...prev, category: e.target.value as DocumentCategory }))}
-                    className="w-full px-2.5 py-1.5 bg-[#F4F4F5] border border-[#E5E5E5] rounded text-xs font-medium focus:outline-none focus:border-[#171717]"
+                    className="w-full px-2.5 py-1.5 bg-[#F4F4F5] border border-[#E5E5E5] rounded text-xs font-medium focus:outline-none focus:border-[#171717] disabled:opacity-70"
                   >
-                    <option value="Invoice">Invoice Copy</option>
-                    <option value="Agreement">Agreement / Contract / SLA</option>
+                    {isAdmin && <option value="Invoice">Invoice Copy</option>}
+                    {isAdmin && <option value="Agreement">Agreement / Contract / SLA</option>}
                     <option value="SOP">Standard Operating Procedure (SOP)</option>
-                    <option value="Other">Other Operational PDF</option>
+                    {isAdmin && <option value="Other">Other Operational PDF</option>}
                   </select>
                 </div>
               </div>
+
+              {(isAdmin ? addForm.category : 'SOP') === 'SOP' && (isAdmin || isChair) && (
+                <div className="p-2.5 bg-[#FAFAFA] border border-[#E5E5E5] rounded space-y-1.5">
+                  <label className="block font-medium text-[#171717]">Assign SOP Access to Employees</label>
+                  {assignableEmployees.length === 0 ? (
+                    <div className="text-[11px] text-[#737373]">No employees created yet.</div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-28 overflow-y-auto">
+                      {assignableEmployees.map((emp) => {
+                        const checked = addForm.assignedEmployeeIds.includes(emp.id);
+                        return (
+                          <label key={emp.id} className="flex items-center gap-2 text-[11px] text-[#171717] cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) => {
+                                setAddForm((prev) => ({
+                                  ...prev,
+                                  assignedEmployeeIds: e.target.checked
+                                    ? [...prev.assignedEmployeeIds, emp.id]
+                                    : prev.assignedEmployeeIds.filter((id) => id !== emp.id),
+                                }));
+                              }}
+                            />
+                            <span className="truncate">{emp.name} ({emp.role})</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* PDF File Upload Zone */}
               <div className="p-3 bg-[#FAFAFA] border-2 border-dashed border-[#E5E5E5] hover:border-[#171717] rounded text-center transition-colors">
@@ -777,17 +852,51 @@ Status: Verified Official Copy
                 <div>
                   <label className="block font-medium text-[#737373] mb-1">Category</label>
                   <select
-                    value={documentToEdit.category}
+                    value={isAdmin ? documentToEdit.category : 'SOP'}
+                    disabled={!isAdmin}
                     onChange={(e) => setDocumentToEdit({ ...documentToEdit, category: e.target.value as DocumentCategory })}
-                    className="w-full px-2.5 py-1.5 bg-[#F4F4F5] border border-[#E5E5E5] rounded text-xs focus:outline-none focus:border-[#171717]"
+                    className="w-full px-2.5 py-1.5 bg-[#F4F4F5] border border-[#E5E5E5] rounded text-xs focus:outline-none focus:border-[#171717] disabled:opacity-70"
                   >
-                    <option value="Invoice">Invoice</option>
-                    <option value="Agreement">Agreement</option>
+                    {isAdmin && <option value="Invoice">Invoice</option>}
+                    {isAdmin && <option value="Agreement">Agreement</option>}
                     <option value="SOP">SOP</option>
-                    <option value="Other">Other</option>
+                    {isAdmin && <option value="Other">Other</option>}
                   </select>
                 </div>
               </div>
+
+              {(isAdmin ? documentToEdit.category : 'SOP') === 'SOP' && (isAdmin || isChair) && (
+                <div className="p-2.5 bg-[#FAFAFA] border border-[#E5E5E5] rounded space-y-1.5">
+                  <label className="block font-medium text-[#171717]">Assign SOP Access to Employees</label>
+                  {assignableEmployees.length === 0 ? (
+                    <div className="text-[11px] text-[#737373]">No employees created yet.</div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-28 overflow-y-auto">
+                      {assignableEmployees.map((emp) => {
+                        const currentIds = documentToEdit.assignedEmployeeIds || [];
+                        const checked = currentIds.includes(emp.id);
+                        return (
+                          <label key={emp.id} className="flex items-center gap-2 text-[11px] text-[#171717] cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) => {
+                                setDocumentToEdit({
+                                  ...documentToEdit,
+                                  assignedEmployeeIds: e.target.checked
+                                    ? [...currentIds, emp.id]
+                                    : currentIds.filter((id) => id !== emp.id),
+                                });
+                              }}
+                            />
+                            <span className="truncate">{emp.name} ({emp.role})</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div>
                 <label className="block font-medium text-[#737373] mb-1">Associated Client</label>
